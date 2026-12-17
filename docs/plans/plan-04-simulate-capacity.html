@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bedline Plan 04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (220px) + one reading column with wide diagram panels.
+   Stacks to a single column under 960px, with the contents list moved above the page.
+   Palette: control-room blue (#226b80) on a cool, blue-biased neutral. The roadmap assigns Bedline
+   #287e96, which measures 4.37:1 against this page background — the only accent in the portfolio
+   below WCAG AA for body text, and the accent carries links and glossary terms. This file keeps that
+   hue and saturation exactly and drops HSV value 0.588 → 0.50, giving 5.66:1. #287e96 stays Bedline's
+   room colour on the live site, where it is a large fill rather than text. See decision D3. */
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --fg: #1d2a33;
+  --muted: #5a6b78;
+  --line: #cfd8e0;
+  --accent: #226b80;
+  --accent-wash: #e1edf0;
+  --done: #2f7a5b;
+  --done-wash: #e1f0e8;
+  --warn: #9a6a12;
+  --warn-wash: #f6ecd8;
+  --learn: #6b4f8a;
+  --learn-wash: #efe9f6;
+  --code-bg: #eef2f6;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181d; --surface: #1a2229; --fg: #e3e9ee; --muted: #9aabb8; --line: #33414c;
+    --accent: #79bed1; --accent-wash: #193138; --done: #74c39e; --done-wash: #1d3329;
+    --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+    --code-bg: #1f2931; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181d; --surface: #1a2229; --fg: #e3e9ee; --muted: #9aabb8; --line: #33414c;
+  --accent: #79bed1; --accent-wash: #193138; --done: #74c39e; --done-wash: #1d3329;
+  --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+  --code-bg: #1f2931; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+.shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+.page { display: grid; gap: 64px; min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.eyebrow { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.term { color: inherit; text-decoration: underline dotted var(--learn); text-underline-offset: 3px; }
+a.term:hover { color: var(--learn); }
+
+section { display: grid; gap: 20px; }
+.section-head { display: grid; gap: 8px; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 65ch; }
+
+/* Table of contents */
+nav.toc { position: sticky; top: max(24px, env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; display: grid; gap: 14px; font-size: 0.9rem; }
+nav.toc .eyebrow { padding-left: 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc ol ol { padding-left: 14px; margin-top: 2px; }
+nav.toc a { display: block; padding: 5px 12px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.35; }
+nav.toc a:hover { color: var(--fg); border-left-color: var(--muted); }
+nav.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+nav.toc .toc-status { margin-left: 12px; }
+@media (max-width: 960px) {
+  .shell { grid-template-columns: 1fr; gap: 32px; }
+  nav.toc { position: static; max-height: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 12px; }
+  nav.toc > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+}
+@media (max-width: 520px) { nav.toc > ol { grid-template-columns: 1fr; } }
+
+/* Header */
+header.top { display: grid; gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 32px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 400 0.85rem/1.4 var(--mono); color: var(--muted); align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.04em;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.wait { color: var(--warn); background: var(--warn-wash); }
+.pill.approved { color: var(--done); background: var(--done-wash); }
+.pill.later { color: var(--muted); border-style: dashed; }
+
+/* Reading guide */
+.guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.guide > div { display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.guide b { font-weight: 600; }
+.guide small { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+
+/* Beginner callout */
+.basics { border: 1px solid var(--learn); background: var(--learn-wash); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.basics .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--learn); }
+.basics p { font-size: 0.95rem; }
+.basics p + p { margin-top: 2px; }
+
+/* Accent callout */
+.promise { border: 1px solid var(--accent); background: var(--accent-wash); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; max-width: 78ch; }
+.promise .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.promise ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 0.95rem; }
+
+/* Milestone track */
+.track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ms { border-top: 3px solid var(--line); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
+.ms.now { border-color: var(--accent); }
+.ms b { font: 500 0.8rem/1.2 var(--mono); color: var(--muted); }
+.ms span { font-weight: 600; }
+.ms small { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+@media (max-width: 640px) { .track { grid-template-columns: 1fr 1fr; } }
+
+/* Diagram panels */
+figure { margin: 0; display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; overflow-x: auto; }
+figure > .panel { padding-inline: 14px; }
+.panel svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.panel.narrow svg { min-width: 520px; }
+.panel[tabindex]:focus-visible { outline-offset: 3px; }
+figcaption { color: var(--muted); font-size: 0.9rem; max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1.5px solid var(--line); }
+.legend i.done { background: var(--done-wash); border-color: var(--done); }
+.legend i.now { background: var(--accent-wash); border-color: var(--accent); }
+.legend i.later { background: var(--surface); border-style: dashed; border-color: var(--muted); }
+.legend i.ext { background: var(--code-bg); border-color: var(--line); }
+
+/* SVG node styles: every colour comes from tokens */
+svg text { fill: var(--fg); font-family: var(--sans); font-size: 13px; }
+svg .t-title { font-weight: 600; font-size: 13.5px; }
+svg .t-sub { fill: var(--muted); font-size: 11.5px; }
+svg .t-tag { fill: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; }
+svg .t-edge { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+svg .n rect { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .n.done rect { fill: var(--done-wash); stroke: var(--done); stroke-dasharray: none; }
+svg .n.now rect { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+svg .n.ext rect { fill: var(--code-bg); stroke: var(--line); stroke-dasharray: none; }
+svg .e { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg .e.dash { stroke-dasharray: 4 4; }
+svg .e.accent { stroke: var(--accent); stroke-width: 2; }
+svg .arrow { fill: var(--muted); }
+svg .arrow.accent { fill: var(--accent); }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .badge circle { fill: var(--fg); }
+svg .badge text { fill: var(--bg); font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+
+/* Step-by-step walkthrough under each diagram */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.steps .k { width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 500 0.7rem/22px var(--mono); text-align: center; margin-top: 1px; }
+.steps b { font-weight: 600; }
+.steps p { font-size: 0.93rem; color: var(--fg); }
+.steps p span { color: var(--muted); }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* Two-column grid */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1100px) { .grid2.eda { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.card ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.note { font-size: 0.9rem; color: var(--muted); }
+section li a, td a { overflow-wrap: anywhere; }
+
+/* Rule ladder */
+.ladder { display: grid; }
+.rung { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
+.rung:last-child { border-bottom: 1px solid var(--line); }
+.rung .num { font: 500 1.6rem/1 var(--serif); color: var(--accent); }
+.rung.later .num { color: var(--muted); }
+.rung h3 { margin-bottom: 4px; }
+.rung p { color: var(--muted); font-size: 0.93rem; }
+.err { font: 400 0.8rem/1.5 var(--mono); background: var(--code-bg); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+.err b { color: var(--warn); font-weight: 500; }
+@media (max-width: 720px) { .rung { grid-template-columns: 40px minmax(0, 1fr); } .rung .err { grid-column: 2; } }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+/* Row headers are content, not column labels: the uppercase mono treatment
+   mangles gate names and identifiers, so it applies to column headers only. */
+th[scope="row"] { font: 600 0.92rem/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); background: var(--surface); }
+th[scope="row"] code { font-size: 0.85em; }
+tr:last-child td { border-bottom: none; }
+td.tag { white-space: nowrap; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+pre { margin: 0; font: 400 0.84rem/1.6 var(--mono); background: var(--code-bg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; color: var(--fg); }
+pre .c { color: var(--muted); }
+pre .new { color: var(--accent); font-weight: 500; }
+
+/* Decisions */
+.decisions { display: grid; gap: 12px; }
+.decision { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.decision .q { font-weight: 600; }
+.decision .rec { grid-column: 2; color: var(--muted); font-size: 0.93rem; }
+.decision .k { font: 500 0.8rem/1.6 var(--mono); color: var(--warn); }
+.decision.settled { border-left-color: var(--done); }
+.decision.settled .k { color: var(--done); }
+
+/* Glossary */
+dl.glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+dl.glossary div { padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+dl.glossary div:target { background: var(--learn-wash); outline: 1px solid var(--learn); border-radius: 6px; padding-inline: 10px; }
+dl.glossary dt { font-weight: 600; }
+dl.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; }
+@media (max-width: 760px) { dl.glossary { grid-template-columns: 1fr; } }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
+
+/* Plan 03: a verdict column, so a table can say which way a comparison went. */
+td.good, .num.good { color: var(--done); font-weight: 600; }
+td.bad, .num.bad { color: var(--warn); font-weight: 600; }
+tr.best > * { background: var(--accent-wash); }
+tr.best th[scope="row"] { font-weight: 700; }
+/* The sample error sits under the prose it belongs to, not in the number column. */
+.rung .err { grid-column: 2 / -1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow accent" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="shell">
+
+<nav class="toc" aria-label="Contents">
+  <div class="eyebrow">Contents</div>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#reading">How to read this plan</a></li>
+    <li><a href="#progress">Where this step sits</a></li>
+    <li><a href="#system">System at a glance</a></li>
+    <li><a href="#flows">The four flows</a>
+      <ol>
+        <li><a href="#data-processing">Data processing</a></li>
+        <li><a href="#eda">Exploratory analysis</a></li>
+        <li><a href="#ml-modelling">ML modelling and scoring</a></li>
+        <li><a href="#backend-frontend">Backend and frontend</a></li>
+      </ol>
+    </li>
+    <li><a href="#result">What the measurement says</a></li>
+    <li><a href="#casemix">When the model earns its place</a></li>
+    <li><a href="#build">What gets built</a></li>
+    <li><a href="#clock">How the clock runs</a></li>
+    <li><a href="#capacity">Capacity, and what a full unit hides</a></li>
+    <li><a href="#leak">Four new ways to mislead</a></li>
+    <li><a href="#tests">Tests and checks</a></li>
+    <li><a href="#decisions">Decisions for you</a></li>
+    <li><a href="#boundaries">Not in this plan</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+  <span class="pill wait toc-status">Awaiting your approval</span>
+</nav>
+
+<main class="page">
+
+<header class="top" id="overview">
+  <div class="eyebrow">Bedline · critical-care operations · Plan 04</div>
+  <h1>Six beds from the uncertainty, half a bed from the model</h1>
+  <p class="lede">M3 fitted a model that beats a one-line rule by two hours and loses to it for most patients. M4 asks what that estimate is worth to someone counting beds, and the answer is not the one the three earlier plans implied. Run an <a class="term" href="#g-occupancy">occupancy simulation</a> on the model's <a class="term" href="#g-point-estimate">point estimates</a> and it under-counts a 20-bed unit by <b>6.6 beds</b> — a third. Swap the whole fitted model for the median baseline, keeping the measured spread, and the answer moves by <b>half a bed</b>. The uncertainty M3 measured is worth thirteen times what the model it wraps is worth.</p>
+  <p class="prose">So this plan builds the simulation around the spread rather than the prediction, and spends most of its length on what the simulation cannot tell you. Nothing here is fitted. Every number the scenario screen shows is the consequence of an assumption you set, displayed beside it, and the words "forecast" and "prediction" do not appear in its output.</p>
+  <div class="meta">
+    <span class="pill wait">Awaiting your approval</span>
+    <span>Revision 1 · 16 Dec 2026</span>
+    <span>Milestone 4 — the last in this project</span>
+  </div>
+</header>
+
+<section id="reading">
+  <div class="section-head">
+    <div class="eyebrow">Orientation</div>
+    <h2>How to read this plan</h2>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Numbered diagrams</h3><p>Every diagram has a numbered badge on each box and a walkthrough underneath, one entry per badge, in reading order. The colour says which milestone built the step: green is done, blue is this plan, dashed is not built.</p></div>
+    <div class="card"><h3>Purple boxes</h3><p>Marked <b>In plain terms</b>. They explain a concept from the ground up — what a simulation is for, why repeating it is not the same as being right — without thinning the main text. Skip them if the term is already yours.</p></div>
+    <div class="card"><h3>Dotted terms</h3><p>A <a class="term" href="#g-des">dotted underline</a> links to the glossary at the foot of the page. Every term used in anger is defined there, in the sense this project uses it.</p></div>
+  </div>
+</section>
+
+<section id="progress">
+  <div class="section-head">
+    <div class="eyebrow">Sequence</div>
+    <h2>Where this step sits</h2>
+  </div>
+  <p class="prose">Four milestones. Three are built and their figures are committed. This is the fourth and the last, and it is the only one whose output is a question rather than a result.</p>
+  <div class="track" role="list">
+    <div class="ms done" role="listitem"><b>M1 · done</b><span>Freeze and audit</span><small>Snapshot verified against PhysioNet's checksums, prediction-time contract written, 1,595-stay cohort audited, median <a class="term" href="#g-baseline">baseline</a> measured at 1.92 days.</small></div>
+    <div class="ms done" role="listitem"><b>M2 · done</b><span>Build temporal SQL</span><small>One row per stay from the first 24 hours only, five patient-grouped folds written to a file, boundary tests that fail on bad input. Nothing fitted.</small></div>
+    <div class="ms done" role="listitem"><b>M3 · done</b><span>Evaluate stay estimates</span><small>1.84 days against the baseline's 1.92, worse for 93% of patients, with <a class="term" href="#g-conformal">split-conformal</a> intervals that deliver the coverage they promise at a median width of 4.57 days.</small></div>
+    <div class="ms now" role="listitem"><b>M4 · now</b><span>Simulate capacity</span><small>A seeded occupancy simulation driven by the spread M3 measured and by assumptions you set, reported as a distribution and never as a forecast. Nothing fitted here either. <b>This plan.</b></small></div>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · why this milestone is different</div>
+    <p>The first three milestones all had a right answer sitting in the data, waiting to be checked against: how many stays pass the gates, how wrong the model is, whether the interval covers what it claims. This one does not. There is no occupied-bed count in the eICU demo to compare a simulated one against — the file records the year a patient was discharged and the time of day, but never the date, so no real ward timeline can be rebuilt from it. A simulation that cannot be checked against reality is not thereby useless: it answers "if admissions ran at this rate and stays looked like this, what would follow?", which is a real question. It just is not the question "what will happen", and most of this plan is machinery for keeping those two apart.</p>
+  </div>
+</section>
+
+<section id="system">
+  <div class="section-head">
+    <div class="eyebrow">Architecture</div>
+    <h2>System at a glance</h2>
+  </div>
+  <figure>
+  <div class="panel">
+    <svg viewBox="0 0 854 254" role="img" aria-labelledby="sysT" style="min-width:834px">
+      <title id="sysT">The whole pipeline across four milestones: the verified snapshot and hour-24 cohort from M1, the feature table and folds from M2, the fitted model and its measured spread from M3, and in M4 the seeded scenario run that consumes the spread rather than the prediction</title>
+      <g class="n done"><rect x="12" y="40" width="150" height="58" rx="8"/><text class="t-title" x="25" y="64">Frozen snapshot</text><text class="t-sub" x="25" y="82">5 tables · SHA-256</text></g>
+      <g class="n done"><rect x="182" y="40" width="150" height="58" rx="8"/><text class="t-title" x="195" y="64">Hour-24 cohort</text><text class="t-sub" x="195" y="82">1,595 stays</text></g>
+      <g class="n done"><rect x="352" y="40" width="150" height="58" rx="8"/><text class="t-title" x="365" y="64">Feature table</text><text class="t-sub" x="365" y="82">73 columns</text></g>
+      <g class="n done"><rect x="522" y="40" width="150" height="58" rx="8"/><text class="t-title" x="535" y="64">Stay model</text><text class="t-sub" x="535" y="82">1.84 d, in-fold</text></g>
+      <g class="n now"><rect x="692" y="40" width="150" height="58" rx="8"/><text class="t-title" x="705" y="64">Scenario run</text><text class="t-sub" x="705" y="82">seeded, repeated</text></g>
+      <g class="n done"><rect x="12" y="150" width="150" height="58" rx="8"/><text class="t-title" x="25" y="174">Manifest verify</text><text class="t-sub" x="25" y="192">before any read</text></g>
+      <g class="n done"><rect x="182" y="150" width="150" height="58" rx="8"/><text class="t-title" x="195" y="174">Fold file</text><text class="t-sub" x="195" y="192">committed, reused</text></g>
+      <g class="n done"><rect x="352" y="150" width="150" height="58" rx="8"/><text class="t-title" x="365" y="174">Leakage assert</text><text class="t-sub" x="365" y="192">no shared patient</text></g>
+      <g class="n done"><rect x="522" y="150" width="150" height="58" rx="8"/><text class="t-title" x="535" y="174">Measured spread</text><text class="t-sub" x="535" y="192">80.6% coverage</text></g>
+      <g class="n now"><rect x="692" y="150" width="150" height="58" rx="8"/><text class="t-title" x="705" y="174">Assumptions</text><text class="t-sub" x="705" y="192">shown beside it</text></g>
+      <path class="e" d="M162,69 H182" marker-end="url(#arr)"/>
+      <path class="e" d="M332,69 H352" marker-end="url(#arr)"/>
+      <path class="e" d="M502,69 H522" marker-end="url(#arr)"/>
+      <path class="e" d="M672,69 H692" marker-end="url(#arr)"/>
+      <path class="e dash" d="M87,150 V102" marker-end="url(#arr)"/>
+      <path class="e dash" d="M257,150 V102" marker-end="url(#arr)"/>
+      <path class="e dash" d="M427,150 V102" marker-end="url(#arr)"/>
+      <path class="e dash" d="M597,150 V102" marker-end="url(#arr)"/>
+      <path class="e dash" d="M767,150 V102" marker-end="url(#arr)"/>
+      <text class="t-edge" x="12" y="236">each step above is checked by the one below it; node 9, not node 8, is what node 5 actually consumes</text>
+      <g class="badge"><circle cx="12" cy="40" r="9"/><text x="12" y="40">1</text></g>
+      <g class="badge"><circle cx="182" cy="40" r="9"/><text x="182" y="40">2</text></g>
+      <g class="badge"><circle cx="352" cy="40" r="9"/><text x="352" y="40">3</text></g>
+      <g class="badge"><circle cx="522" cy="40" r="9"/><text x="522" y="40">4</text></g>
+      <g class="badge"><circle cx="692" cy="40" r="9"/><text x="692" y="40">5</text></g>
+      <g class="badge"><circle cx="12" cy="150" r="9"/><text x="12" y="150">6</text></g>
+      <g class="badge"><circle cx="182" cy="150" r="9"/><text x="182" y="150">7</text></g>
+      <g class="badge"><circle cx="352" cy="150" r="9"/><text x="352" y="150">8</text></g>
+      <g class="badge"><circle cx="522" cy="150" r="9"/><text x="522" y="150">9</text></g>
+      <g class="badge"><circle cx="692" cy="150" r="9"/><text x="692" y="150">10</text></g>
+    </svg>
+  </div>
+  <figcaption class="legend">
+    <i class="done"></i> built in M1 to M3
+    <i class="now"></i> built in this plan
+  </figcaption>
+  </figure>
+  <ol class="steps">
+      <li><span class="k">1</span><p><b>Frozen snapshot.</b> The same five eICU-CRD demo files, verified against the checksums PhysioNet publishes. M4 reads no table at all: it reads one CSV that M3 wrote. <span>M1.</span></p></li>
+      <li><span class="k">2</span><p><b>Hour-24 cohort.</b> The 1,595 stays that pass gates G1 to G6. Their true remaining stays are what the simulation's <a class="term" href="#g-service-time">service times</a> are judged against. <span>M1.</span></p></li>
+      <li><span class="k">3</span><p><b>Feature table.</b> 73 columns, each computable at minute 1,440. M4 never opens it. <span>M2.</span></p></li>
+      <li><span class="k">4</span><p><b>Stay model.</b> Gradient boosting on the log of the label, 1.84 days of error against the baseline's 1.92. <span>M3.</span></p></li>
+      <li><span class="k">5</span><p><b>Scenario run.</b> A seeded simulation of a unit whose arrival rate, bed count and patient mix you set. Repeated 200 times, reported as a distribution.</p></li>
+      <li><span class="k">6</span><p><b>Manifest verify.</b> Still the first thing any command does, even though M4 touches no snapshot file. <span>M1.</span></p></li>
+      <li><span class="k">7</span><p><b>Fold file.</b> Committed in M2 and read by M3. M4 inherits its predictions through the file M3 wrote, which is why no fold can be redrawn here. <span>M2.</span></p></li>
+      <li><span class="k">8</span><p><b>Leakage assert.</b> The assertions that kept every fitted step inside its fold. M4 fits nothing, so it cannot break them — and that is a claim this plan tests rather than states. <span>M3.</span></p></li>
+      <li><span class="k">9</span><p><b>Measured spread.</b> Not the model's number but how wrong numbers like it are: 1,595 measured errors, and a split-conformal interval that delivers the 80.6% coverage it promises. <span>M3.</span></p></li>
+      <li><span class="k">10</span><p><b>Assumption panel.</b> Arrival rate, bed count, patient mix, <a class="term" href="#g-seed">seed</a> and repetition count, displayed next to every figure the run produces rather than a click away.</p></li>
+  </ol>
+  <div class="basics">
+    <div class="label">In plain terms · what a simulation is and is not</div>
+    <p>A simulation is an argument with the arithmetic done for you. You state some rules — eight patients arrive a day, each stays for a length drawn from this distribution, the unit has twenty-five beds — and the computer works out what those rules imply, including the awkward consequences you would not have guessed, like how often twenty-five beds is not enough. What it never does is check whether your rules are right. If admissions really run at eleven a day, the simulation will cheerfully compute the consequences of eight, a thousand times over, with narrower and narrower confidence. Repeating a run measures the luck of the draw, not the truth of the premise. That is why the assumptions sit next to the answer on every screen here, and why node 10 is drawn in the same colour as the rest of the system rather than as decoration.</p>
+  </div>
+</section>
+
+<section id="flows">
+  <div class="section-head">
+    <div class="eyebrow">Design</div>
+    <h2>The four flows</h2>
+  </div>
+  <p class="prose">The same four as every plan in this project. The first two are where M4's work sits; the third is drawn to show what M4 does <i>not</i> do, and the fourth is the one milestone where this project finally has a screen to build.</p>
+
+  <figure id="data-processing">
+    <h3>Data processing · M4</h3>
+    <div class="panel">
+    <svg viewBox="0 0 854 160" role="img" aria-labelledby="dpT" style="min-width:834px">
+      <title id="dpT">Data processing in M4: the committed predictions file supplies both a pool of patients and a pool of measured errors, and a seeded run draws from each to produce the scenario audit</title>
+      <g class="n done"><rect x="12" y="36" width="150" height="58" rx="8"/><text class="t-title" x="25" y="60">Predictions file</text><text class="t-sub" x="25" y="78">1,595 rows, committed</text></g>
+      <g class="n now"><rect x="182" y="36" width="150" height="58" rx="8"/><text class="t-title" x="195" y="60">Residual pool</text><text class="t-sub" x="195" y="78">measured error</text></g>
+      <g class="n now"><rect x="352" y="36" width="150" height="58" rx="8"/><text class="t-title" x="365" y="60">Patient pool</text><text class="t-sub" x="365" y="78">who this ward admits</text></g>
+      <g class="n now"><rect x="522" y="36" width="150" height="58" rx="8"/><text class="t-title" x="535" y="60">Seeded run</text><text class="t-sub" x="535" y="78">200 repetitions</text></g>
+      <g class="n now"><rect x="692" y="36" width="150" height="58" rx="8"/><text class="t-title" x="705" y="60">Scenario audit</text><text class="t-sub" x="705" y="78">every M4 figure</text></g>
+      <path class="e" d="M162,65 H182" marker-end="url(#arr)"/>
+      <path class="e" d="M332,65 H352" marker-end="url(#arr)"/>
+      <path class="e" d="M502,65 H522" marker-end="url(#arr)"/>
+      <path class="e" d="M672,65 H692" marker-end="url(#arr)"/>
+      <text class="t-tag" x="12" y="124">from M3 · no refit</text>
+      <text class="t-tag" x="12" y="139">truth, estimate, interval</text>
+      <text class="t-tag" x="182" y="124">1,595 log errors</text>
+      <text class="t-tag" x="182" y="139">resampled, not modelled</text>
+      <text class="t-tag" x="352" y="124">the whole cohort,</text>
+      <text class="t-tag" x="352" y="139">or a quarter of it</text>
+      <text class="t-tag" x="522" y="124">0.7 ms a run</text>
+      <text class="t-tag" x="522" y="139">0.14 s for all 200</text>
+      <text class="t-tag" x="692" y="124">simulation-audit.json</text>
+      <text class="t-tag" x="692" y="139">read back by tests</text>
+      <g class="badge"><circle cx="12" cy="36" r="9"/><text x="12" y="36">1</text></g>
+      <g class="badge"><circle cx="182" cy="36" r="9"/><text x="182" y="36">2</text></g>
+      <g class="badge"><circle cx="352" cy="36" r="9"/><text x="352" y="36">3</text></g>
+      <g class="badge"><circle cx="522" cy="36" r="9"/><text x="522" y="36">4</text></g>
+      <g class="badge"><circle cx="692" cy="36" r="9"/><text x="692" y="36">5</text></g>
+    </svg>
+    </div>
+    <figcaption class="legend">
+      <i class="done"></i> written in M3
+      <i class="now"></i> built in this plan
+    </figcaption>
+  </figure>
+  <ol class="steps">
+      <li><span class="k">1</span><p><b>Predictions file.</b> <code>data/features/predictions.csv</code>, 1,595 rows of stay, fold, truth, baseline, estimate and both intervals. Committed in M3 precisely so this milestone needs no refit and no scikit-learn. <span>M3.</span></p></li>
+      <li><span class="k">2</span><p><b>Residual pool.</b> The 1,595 measured errors, as differences of logs. This is the object the whole milestone turns on: not a fitted distribution with a shape and parameters, but the errors themselves, resampled.</p></li>
+      <li><span class="k">3</span><p><b>Patient pool.</b> Which stays this ward admits. The whole cohort by default; a quarter of it when you ask for a sicker or an easier unit, which is where the model stops being decoration.</p></li>
+      <li><span class="k">4</span><p><b>Seeded run.</b> Draw a patient, draw an error, add them, get a length of stay. Repeat for every arrival, for 425 simulated days, 200 times. 0.7 milliseconds a run, so the whole thing is interactive.</p></li>
+      <li><span class="k">5</span><p><b>Scenario audit.</b> <code>reports/simulation-audit.json</code>, holding every figure on this page, read back by <code>tests/test_reported_figures.py</code> like the three before it.</p></li>
+  </ol>
+
+  <figure id="eda">
+    <h3>Exploratory analysis · M4</h3>
+    <div class="panel">
+    <svg viewBox="0 0 854 160" role="img" aria-labelledby="edaT" style="min-width:834px">
+      <title id="edaT">Exploratory analysis in M4: bed-day concentration, the sampler's own bias, the measured admission-hour profile, how long the simulation takes to settle, and the capacity curve relating bed count to refused patients</title>
+      <g class="n now"><rect x="12" y="36" width="150" height="58" rx="8"/><text class="t-title" x="25" y="60">Bed-day share</text><text class="t-sub" x="25" y="78">who fills the unit</text></g>
+      <g class="n now"><rect x="182" y="36" width="150" height="58" rx="8"/><text class="t-title" x="195" y="60">Sampler bias</text><text class="t-sub" x="195" y="78">mean, median, p95</text></g>
+      <g class="n now"><rect x="352" y="36" width="150" height="58" rx="8"/><text class="t-title" x="365" y="60">Arrival hour</text><text class="t-sub" x="365" y="78">measured, 5.1x swing</text></g>
+      <g class="n now"><rect x="522" y="36" width="150" height="58" rx="8"/><text class="t-title" x="535" y="60">Warm-up length</text><text class="t-sub" x="535" y="78">when it settles</text></g>
+      <g class="n now"><rect x="692" y="36" width="150" height="58" rx="8"/><text class="t-title" x="705" y="60">Capacity curve</text><text class="t-sub" x="705" y="78">beds against refusals</text></g>
+      <path class="e" d="M162,65 H182" marker-end="url(#arr)"/>
+      <path class="e" d="M332,65 H352" marker-end="url(#arr)"/>
+      <path class="e" d="M502,65 H522" marker-end="url(#arr)"/>
+      <path class="e" d="M672,65 H692" marker-end="url(#arr)"/>
+      <text class="t-tag" x="12" y="124">7% of stays hold</text>
+      <text class="t-tag" x="12" y="139">38.7% of bed-days</text>
+      <text class="t-tag" x="182" y="124">mean 2.4% high</text>
+      <text class="t-tag" x="182" y="139">median 19.8% high</text>
+      <text class="t-tag" x="352" y="124">peak 21:00, trough 12:00</text>
+      <text class="t-tag" x="352" y="139">and it changes nothing</text>
+      <text class="t-tag" x="522" y="124">settled by day 17</text>
+      <text class="t-tag" x="522" y="139">60 used</text>
+      <text class="t-tag" x="692" y="124">22 beds turns away</text>
+      <text class="t-tag" x="692" y="139">312 patients a year</text>
+      <g class="badge"><circle cx="12" cy="36" r="9"/><text x="12" y="36">1</text></g>
+      <g class="badge"><circle cx="182" cy="36" r="9"/><text x="182" y="36">2</text></g>
+      <g class="badge"><circle cx="352" cy="36" r="9"/><text x="352" y="36">3</text></g>
+      <g class="badge"><circle cx="522" cy="36" r="9"/><text x="522" y="36">4</text></g>
+      <g class="badge"><circle cx="692" cy="36" r="9"/><text x="692" y="36">5</text></g>
+    </svg>
+    </div>
+    <figcaption class="legend">
+      <i class="now"></i> measured in this plan
+    </figcaption>
+  </figure>
+  <ol class="steps">
+      <li><span class="k">1</span><p><b>Bed-day share.</b> The 7% of stays running more than a further week hold <b>38.7%</b> of the cohort's <a class="term" href="#g-bed-day">bed-days</a>; the longest tenth hold 46.2%. This is M3's slice table translated into the only currency a unit manager has.</p></li>
+      <li><span class="k">2</span><p><b>Sampler bias.</b> Drawing an estimate and adding a measured error does not reproduce the cohort exactly. The mean comes out 2.4% high and the median 19.8% high. Measured, published, and — see D3 — not corrected, because the obvious correction makes it worse.</p></li>
+      <li><span class="k">3</span><p><b>Arrival hour.</b> Admissions are not flat across the day: they peak at 21:00 and trough at noon, a <b>5.1</b>-fold swing. The profile is real, measurable from the cohort, and changes mean occupancy by a third of a bed.</p></li>
+      <li><span class="k">4</span><p><b>Warm-up length.</b> An empty unit takes time to fill. Occupancy reaches within 2% of its settled level on day <b>17</b>; the simulation discards 60, which is generous on purpose.</p></li>
+      <li><span class="k">5</span><p><b>Capacity curve.</b> How many patients a bed count turns away. At 8 arrivals a day, 22 beds refuses <b>312</b> patients a year, 25 beds refuses 147, and 30 beds refuses 24.</p></li>
+  </ol>
+</section>
+
+<section id="flows2">
+  <figure id="ml-modelling">
+    <h3>ML modelling and scoring · M3 into M4</h3>
+    <div class="panel">
+    <svg viewBox="0 0 854 268" role="img" aria-labelledby="mlT" style="min-width:834px">
+      <title id="mlT">What M4 takes from M3: the left zone is everything fitted inside a training fold in the previous milestone, the right zone is M4's sampling loop, where an independent patient draw and error draw combine into one sampled stay, and the only thing crossing between the zones is the pool of measured errors</title>
+      <rect class="zone" x="8" y="20" width="430" height="206" rx="10"/>
+      <text class="t-sub" x="24" y="44">FITTED IN M3, INSIDE THE FOLD</text>
+      <rect class="zone" x="454" y="20" width="392" height="206" rx="10"/>
+      <text class="t-sub" x="470" y="44">SAMPLED IN M4 · NOTHING FITTED</text>
+      <g class="n done"><rect x="24" y="60" width="150" height="58" rx="8"/><text class="t-title" x="37" y="84">Training fold</text><text class="t-sub" x="37" y="102">4 of 5, by patient</text></g>
+      <g class="n done"><rect x="196" y="60" width="150" height="58" rx="8"/><text class="t-title" x="209" y="84">Stay model</text><text class="t-sub" x="209" y="102">log of days</text></g>
+      <g class="n done"><rect x="24" y="144" width="150" height="58" rx="8"/><text class="t-title" x="37" y="168">Calibration part</text><text class="t-sub" x="37" y="186">30% of the fold</text></g>
+      <g class="n done"><rect x="196" y="144" width="150" height="58" rx="8"/><text class="t-title" x="209" y="168">Residual pool</text><text class="t-sub" x="209" y="186">1,595 log errors</text></g>
+      <g class="n now"><rect x="470" y="60" width="176" height="58" rx="8"/><text class="t-title" x="483" y="84">Patient draw</text><text class="t-sub" x="483" y="102">with replacement</text></g>
+      <g class="n now"><rect x="668" y="60" width="160" height="58" rx="8"/><text class="t-title" x="681" y="84">Error draw</text><text class="t-sub" x="681" y="102">independent</text></g>
+      <g class="n now"><rect x="470" y="144" width="176" height="58" rx="8"/><text class="t-title" x="483" y="168">Sampled stay</text><text class="t-sub" x="483" y="186">one bed, one span</text></g>
+      <g class="n now"><rect x="668" y="144" width="160" height="58" rx="8"/><text class="t-title" x="681" y="168">Occupancy</text><text class="t-sub" x="681" y="186">a distribution</text></g>
+      <path class="e" d="M174,89 H196" marker-end="url(#arr)"/>
+      <path class="e" d="M99,118 V144" marker-end="url(#arr)"/>
+      <path class="e" d="M174,173 H196" marker-end="url(#arr)"/>
+      <path class="e" d="M271,118 V144" marker-end="url(#arr)"/>
+      <path class="e dash" d="M346,173 H470" marker-end="url(#arr)"/>
+      <path class="e" d="M520,118 V144" marker-end="url(#arr)"/>
+      <path class="e" d="M720,118 V131 H610 V144" marker-end="url(#arr)"/>
+      <path class="e" d="M646,173 H668" marker-end="url(#arr)"/>
+      <text class="t-edge" x="24" y="250">the dashed arrow is the only thing crossing: a pool of measured errors. No estimator, no parameter and no label crosses it</text>
+      <g class="badge"><circle cx="24" cy="60" r="9"/><text x="24" y="60">1</text></g>
+      <g class="badge"><circle cx="196" cy="60" r="9"/><text x="196" y="60">2</text></g>
+      <g class="badge"><circle cx="24" cy="144" r="9"/><text x="24" y="144">3</text></g>
+      <g class="badge"><circle cx="196" cy="144" r="9"/><text x="196" y="144">4</text></g>
+      <g class="badge"><circle cx="470" cy="60" r="9"/><text x="470" y="60">5</text></g>
+      <g class="badge"><circle cx="668" cy="60" r="9"/><text x="668" y="60">6</text></g>
+      <g class="badge"><circle cx="470" cy="144" r="9"/><text x="470" y="144">7</text></g>
+      <g class="badge"><circle cx="668" cy="144" r="9"/><text x="668" y="144">8</text></g>
+    </svg>
+    </div>
+    <figcaption class="legend">
+      <i class="done"></i> fitted in M3
+      <i class="now"></i> sampled in M4
+    </figcaption>
+  </figure>
+  <ol class="steps">
+      <li><span class="k">1</span><p><b>Training fold.</b> Four folds of five, grouped by patient. Everything on the left of this diagram happened a milestone ago and is already committed. <span>M3.</span></p></li>
+      <li><span class="k">2</span><p><b>Stay model.</b> Fitted on the log of the label, inside the fold, and scored once on the fold it never saw. <span>M3.</span></p></li>
+      <li><span class="k">3</span><p><b>Calibration part.</b> 30% of the training fold's patients, held back so the interval could be calibrated on rows the model had not been fitted on. <span>M3.</span></p></li>
+      <li><span class="k">4</span><p><b>Residual pool.</b> What that calibration produced: a set of measured errors with no shape assumed and no parameter estimated. <span>M3.</span></p></li>
+      <li><span class="k">5</span><p><b>Patient draw.</b> M4 picks a stay from the pool, with replacement, and reads its estimate. No feature is read and no model is run — the estimate was computed and written down in M3.</p></li>
+      <li><span class="k">6</span><p><b>Error draw.</b> Independently, M4 picks one of the 1,595 measured errors. Independently is the word that matters: pairing each estimate with its own error would reproduce the cohort exactly and measure nothing.</p></li>
+      <li><span class="k">7</span><p><b>Sampled stay.</b> The two combined, back in days, floored at zero. One patient, one bed, one span of time.</p></li>
+      <li><span class="k">8</span><p><b>Occupancy.</b> Count how many spans overlap each day, across 200 runs. The output is a distribution; the mean of it is the least interesting number it contains.</p></li>
+  </ol>
+
+  <figure id="backend-frontend">
+    <h3>Backend and frontend · M4</h3>
+    <div class="panel">
+    <svg viewBox="0 0 854 146" role="img" aria-labelledby="bfT" style="min-width:834px">
+      <title id="bfT">What M4 hands to the eventual scenario screen: the seeded run, the occupancy distribution and the capacity curve are computed and committed here, while the form that sets the assumptions and the panel that displays them beside every number are the site work that follows</title>
+      <g class="n"><rect x="12" y="36" width="150" height="58" rx="8"/><text class="t-title" x="25" y="60">Scenario form</text><text class="t-sub" x="25" y="78">arrivals, beds, mix</text></g>
+      <g class="n now"><rect x="182" y="36" width="150" height="58" rx="8"/><text class="t-title" x="195" y="60">Seeded run</text><text class="t-sub" x="195" y="78">200 repetitions</text></g>
+      <g class="n now"><rect x="352" y="36" width="150" height="58" rx="8"/><text class="t-title" x="365" y="60">Distribution</text><text class="t-sub" x="365" y="78">not a single line</text></g>
+      <g class="n now"><rect x="522" y="36" width="150" height="58" rx="8"/><text class="t-title" x="535" y="60">Capacity curve</text><text class="t-sub" x="535" y="78">what each bed buys</text></g>
+      <g class="n"><rect x="692" y="36" width="150" height="58" rx="8"/><text class="t-title" x="705" y="60">Assumption panel</text><text class="t-sub" x="705" y="78">beside every number</text></g>
+      <path class="e dash" d="M162,65 H182" marker-end="url(#arr)"/>
+      <path class="e" d="M332,65 H352" marker-end="url(#arr)"/>
+      <path class="e" d="M502,65 H522" marker-end="url(#arr)"/>
+      <path class="e dash" d="M672,65 H692" marker-end="url(#arr)"/>
+      <text class="t-edge" x="12" y="128">the three solid boxes are what M4 computes and commits; the dashed two are the screen that reads them, which is site work and not in this plan</text>
+      <g class="badge"><circle cx="12" cy="36" r="9"/><text x="12" y="36">1</text></g>
+      <g class="badge"><circle cx="182" cy="36" r="9"/><text x="182" y="36">2</text></g>
+      <g class="badge"><circle cx="352" cy="36" r="9"/><text x="352" y="36">3</text></g>
+      <g class="badge"><circle cx="522" cy="36" r="9"/><text x="522" y="36">4</text></g>
+      <g class="badge"><circle cx="692" cy="36" r="9"/><text x="692" y="36">5</text></g>
+    </svg>
+    </div>
+    <figcaption class="legend">
+      <i class="now"></i> computed in this plan
+      <i class="later"></i> the screen, which is site work
+    </figcaption>
+  </figure>
+  <ol class="steps">
+      <li><span class="k">1</span><p><b>Scenario form.</b> Arrivals a day, beds, patient mix, seed, repetitions. Five controls, all yours, none inferred from anything. The form itself is not built here — see D8 — but the scenario object behind it is, and it is what refuses a run with an assumption left unstated.</p></li>
+      <li><span class="k">2</span><p><b>Seeded run.</b> The same seed and the same form give the same answer, every time, on any machine. A scenario is quotable only if it is reproducible.</p></li>
+      <li><span class="k">3</span><p><b>Distribution.</b> Daily occupancy across every run and every day, drawn as a distribution with its median, its 95th and 99th percentiles marked. Never a line chart of one run, which is a single draw dressed as a trend.</p></li>
+      <li><span class="k">4</span><p><b>Capacity curve.</b> Bed count against patients refused, so the question "is 25 enough?" has an answer with a cost attached rather than a yes or a no.</p></li>
+      <li><span class="k">5</span><p><b>Assumption panel.</b> Every assumption on screen beside the number it produced. The one piece of interface design this project insists on, and the reason the audit stores the assumptions inside each scenario result rather than beside it.</p></li>
+  </ol>
+</section>
+
+<section id="result">
+  <div class="section-head">
+    <div class="eyebrow">Measured before this plan was written</div>
+    <h2>What the measurement says</h2>
+  </div>
+  <p class="prose">Every figure in this section was computed before the plan was written, from <code>data/features/predictions.csv</code> as M3 committed it. One scenario throughout: <b>8</b> arrivals a day, <b>25</b> beds, 365 simulated days after a 60-day <a class="term" href="#g-warm-up">warm-up</a>, averaged over 200 seeded runs. The scenario is an assumption, not a finding — what is measured is the <i>difference</i> between four ways of deciding how long each of those patients stays.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Mean beds occupied under the same arrivals. "As measured" resamples the cohort's true remaining stays and is the control.</caption>
+      <thead><tr><th scope="col">How long each patient stays</th><th scope="col">Mean beds</th><th scope="col">vs control</th><th scope="col">Days over 25 beds</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr class="best"><th scope="row">As measured</th><td class="num">19.88</td><td class="num">—</td><td class="num">10.7%</td><td>Resample the cohort's real stays. No model anywhere.</td></tr>
+        <tr><th scope="row">Baseline + its spread</th><td class="num">19.90</td><td class="num good">+0.02</td><td class="num">10.7%</td><td>Answer 1.19 days to everyone, then add a measured error. The one-line rule from M1.</td></tr>
+        <tr><th scope="row">Model + its spread</th><td class="num">20.36</td><td class="num good">+0.48</td><td class="num">13.3%</td><td>M3's estimate plus an error drawn from M3's <a class="term" href="#g-residual-pool">residual pool</a>. This plan's default.</td></tr>
+        <tr><th scope="row">Model, point estimates</th><td class="num">13.81</td><td class="num bad">−6.07</td><td class="num bad">0.2%</td><td>The estimate alone, no spread. What "use the model's prediction" means if taken literally.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">The last row is the finding. A planner who takes M3's output at face value — one number per patient, as a model is normally used — models a unit that runs at <b>13.81</b> beds when the same arrivals really fill <b>19.88</b>. Six beds missing from twenty, a third of the ward. Worse, the days-over-capacity column collapses from <b>10.7%</b> to <b>0.2%</b>: a unit that is over its 25 beds one day in nine looks like one that is over them twice a year. Everything a capacity plan exists to anticipate has been smoothed away.</p>
+  <p class="prose">The reason is not a flaw in the model, it is what the model was asked to do. Fitting on the log of the label produces something median-like, and a median-like estimate for a <a class="term" href="#g-skew">right-skewed</a> quantity systematically under-states the total. Add the measured errors back and the total returns. The quantity a bed count depends on is the <i>mean</i> stay, and nothing in M3's training objective was ever aimed at it.</p>
+  <p class="prose">Now compare the middle rows. Replacing the whole fitted model with the one-line rule from M1, keeping the measured spread, moves the answer by <b>0.46</b> beds. M3's two-hour improvement, the one that took a milestone to measure and win, is worth about half a bed here — within the noise of the arrival assumption, which moves the answer by two beds for every 10% you change it. The uncertainty is worth thirteen times the model it wraps.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>How much each input moves the answer. Mean beds, same 200 seeds.</caption>
+      <thead><tr><th scope="col">Change</th><th scope="col">Mean beds</th><th scope="col">Moves the answer by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Arrivals −20%</th><td class="num">16.29</td><td class="num">−4.07</td></tr>
+        <tr><th scope="row">Arrivals −10%</th><td class="num">18.29</td><td class="num">−2.07</td></tr>
+        <tr class="best"><th scope="row">The scenario as set</th><td class="num">20.36</td><td class="num">—</td></tr>
+        <tr><th scope="row">Arrivals +10%</th><td class="num">22.43</td><td class="num">+2.07</td></tr>
+        <tr><th scope="row">Arrivals +20%</th><td class="num">24.40</td><td class="num">+4.04</td></tr>
+        <tr><th scope="row">Model swapped for the baseline</th><td class="num">19.90</td><td class="num">−0.46</td></tr>
+        <tr><th scope="row">Spread dropped</th><td class="num">13.81</td><td class="num bad">−6.55</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">Read as a whole, the table says something uncomfortable about where effort went in this project. Three milestones of careful modelling move the planning answer by half a bed. One decision about whether to carry uncertainty at all moves it by six and a half. And the single assumption a user types into a form — how many patients arrive — moves it by four beds for a change they could plausibly be wrong about. That ordering is the reason the scenario screen is built the way D8 describes.</p>
+  <div class="basics">
+    <div class="label">In plain terms · why the average estimate under-fills a ward</div>
+    <p>Think of a shop whose customers mostly spend five minutes but occasionally spend three hours. Ask a good model to guess each customer's time and it will sensibly say "about five minutes" for nearly everyone, because that is almost always close. Now use those guesses to work out how crowded the shop gets, and the three-hour customers have vanished — not because the model is bad, but because guessing "five minutes" for them was the least-wrong single number, and the shop's crowding depends on exactly the minutes the model declined to predict. Carrying the spread puts them back: not "this customer will take three hours", but "a few customers in every hundred take hours, and here is how many".</p>
+  </div>
+</section>
+
+<section id="casemix">
+  <div class="section-head">
+    <div class="eyebrow">The finding behind the finding</div>
+    <h2>When the model earns its place</h2>
+  </div>
+  <p class="prose">If swapping the model for the baseline costs half a bed, an obvious question follows: why use the model at all? Resampling the cohort's measured stays needs no model, no scikit-learn and no M3, and the first table shows it landing within half a bed of everything else. The answer is that it only lands there because the simulated ward was the average ward.</p>
+  <p class="prose">So the measurement was repeated for two wards that are not. "Sicker quarter" admits only the 399 stays M3 ranks longest; "easier quarter" only the 399 it ranks shortest. Both are scenarios a planner would actually pose — a step-down unit, a specialist unit — and in both the <a class="term" href="#g-case-mix">case mix</a> is deliberately not the cohort's.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Mean beds for three wards, under the same 8 arrivals a day. "What actually happens" resamples the true stays of that ward's own patients.</caption>
+      <thead><tr><th scope="col">Ward</th><th scope="col">What actually happens</th><th scope="col">Cohort resampling says</th><th scope="col">Error</th><th scope="col">Model + spread says</th><th scope="col">Error</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sicker quarter</th><td class="num">33.32</td><td class="num">19.79</td><td class="num bad">−40.6%</td><td class="num">34.49</td><td class="num good">+3.5%</td></tr>
+        <tr><th scope="row">Easier quarter</th><td class="num">10.20</td><td class="num">19.79</td><td class="num bad">+94.1%</td><td class="num">10.02</td><td class="num good">−1.8%</td></tr>
+        <tr class="best"><th scope="row">Whole cohort</th><td class="num">19.79</td><td class="num">19.79</td><td class="num">0.0%</td><td class="num">20.28</td><td class="num">+2.4%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">On the average ward the model is worth nothing, exactly as the first table said. On a ward taking the sicker quarter, the model-free method says plan for <b>twenty</b> beds when the ward will fill <b>thirty-three</b>, and on the easier quarter it says twenty when ten will do. The model's error on both is under four per cent.</p>
+  <p class="prose">This is the narrowest possible defence of M3, and it is worth stating as narrowly as it deserves. The model is not useful because it predicts any individual patient well — M3 established that it does not, losing to a one-line rule for 93% of them. It is useful because it ranks patients well enough that a <i>group</i> of them has a predictable total, and a ward is a group. The same ordering that gave the tail classifier its AUC of 0.735 is what makes the sicker quarter's 33 beds reachable. A model can be a poor predictor and a serviceable sorter, and capacity planning needs the second thing.</p>
+</section>
+
+<section id="build">
+  <div class="section-head">
+    <div class="eyebrow">This plan in detail</div>
+    <h2>What gets built</h2>
+  </div>
+  <p class="prose">Three Python modules and three test files. No new dependency, no new table, no new SQL, and no second reading of the snapshot. M4's entire input is one CSV that M3 already committed.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Project layout</h3>
+      <pre>bedline/
+├── sql/                       <span class="c"># M1–M2 · unchanged</span>
+├── src/bedline/
+│   ├── contract.py            <span class="c"># M1 · extended once more</span>
+│   ├── model.py               <span class="c"># M3 · not imported here</span>
+│   ├── evaluate.py            <span class="c"># M3 · not imported here</span>
+│   ├── scenario.py            <span class="c"># assumptions, as a typed object</span>
+│   ├── simulate.py            <span class="c"># the clock, the beds, the seed</span>
+│   └── occupancy.py           <span class="c"># the scenario audit</span>
+├── reports/
+│   ├── model-audit.json       <span class="c"># M3</span>
+│   └── simulation-audit.json  <span class="c"># every figure on this page</span>
+├── data/features/
+│   └── predictions.csv        <span class="c"># M3 · the only input</span>
+└── tests/
+    ├── test_scenario.py       <span class="c"># no assumption left unstated</span>
+    ├── test_simulate.py       <span class="c"># the clock, and the same seed twice</span>
+    └── test_occupancy.py      <span class="c"># the distribution, and what it refuses</span></pre>
+      <p>Three modules, in the order the data moves. <code>scenario.py</code> is the smallest and does the most work in review: it is a frozen typed object with no defaults for the things a reader must not be allowed to forget.</p>
+    </div>
+    <div class="card">
+      <h3>Tooling, and what each is for</h3>
+      <ul class="prose">
+        <li><b>numpy</b> — Already here, arriving with scikit-learn in M3. The whole simulation is array arithmetic: draw the arrivals, draw the stays, count the overlaps. 200 runs of 425 days take 0.14 seconds.</li>
+        <li><b>No simpy, no salabim</b> — A discrete-event framework earns its keep when events interact: queues, resources, priorities, pre-emption. Here one patient's stay does not depend on another's, so the "simulation" is an interval-overlap count and a framework would add a process model and a scheduler to express a one-line expression. The exception is the finite-bed case, which does interact — and that is twelve lines of Python, written out rather than imported.</li>
+        <li><b>No scikit-learn in this milestone</b> — Not removed from the project; simply not imported. M4 reads estimates that M3 wrote to a file, which is what makes the <a class="term" href="#g-reproducible">reproduction</a> of this page possible for a reader who never installs it.</li>
+        <li><b>No plotting library</b> — The audit writes numbers. The distribution is published as its percentiles and a histogram's counts, which a screen can draw and a test can read. A PNG in a repository is a figure nobody can check.</li>
+        <li><b>unittest and ruff</b> — As before. 172 tests today; M4 adds roughly thirty-five.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="clock">
+  <div class="section-head">
+    <div class="eyebrow">Mechanics</div>
+    <h2>How the clock runs</h2>
+  </div>
+  <p class="prose">Four choices decide what the simulation actually computes. Each was measured rather than argued, and two of them turned out not to matter — which is itself worth writing down, because the version of this milestone that assumed they did would have been slower, more complicated and no more correct.</p>
+
+  <div class="ladder">
+    <div class="rung">
+      <div class="num">1</div>
+      <h3>What one arrival means</h3>
+      <p>Not a unit admission — a patient <i>crossing hour 24</i>. The quantity M3 predicts is the stay remaining at minute 1,440, so an arrival in this simulation is a patient reaching that moment, and their service time is what M3 estimates. Defining it as a unit admission would require a first-24-hours model this project never built, and would quietly put the <a class="term" href="#g-boundary">prediction-time boundary</a> back inside the simulation.</p>
+      <div class="err"><b>ScenarioError:</b> service times come from the hour-24 label; an arrival is a patient crossing minute 1,440, not a unit admission</div>
+    </div>
+    <div class="rung">
+      <div class="num">2</div>
+      <h3>How long the warm-up is</h3>
+      <p>An empty unit fills gradually: occupancy reaches 14.7 beds by day 5, 17.7 by day 10 and comes within 2% of its settled level on day <b>17</b>. The simulation discards <b>60</b> days before it records anything. Three and a half times the measured settling time, because the cost of discarding too much is a tenth of a second and the cost of discarding too little is a number that is quietly wrong in the direction of optimism.</p>
+      <div class="err"><b>ScenarioError:</b> warm_up_days is 5; occupancy has not settled by then (measured: day 17 at these rates)</div>
+    </div>
+    <div class="rung">
+      <div class="num">3</div>
+      <h3>How many repetitions</h3>
+      <p>One run's mean occupancy has a standard deviation of <b>0.659</b> beds, so a single run is a draw and not an answer. The running mean settles within a quarter of a bed after 2 runs and within a tenth after <b>25</b>. The default is <b>200</b>, which costs 0.14 seconds and makes the <a class="term" href="#g-monte-carlo">Monte Carlo</a> noise small enough to stop being part of the conversation.</p>
+      <div class="err"><b>ScenarioError:</b> runs is 1; a single run is a draw, not an answer (43 reach a tenth of a bed)</div>
+    </div>
+    <div class="rung">
+      <div class="num">4</div>
+      <h3>When in the day patients arrive</h3>
+      <p>Admissions are not spread evenly: in this cohort they peak at <b>21:00</b> and trough at noon, a <b>5.1</b>-fold swing, and the profile is measurable rather than assumed. It is also almost irrelevant. Using it changes mean occupancy from 20.36 beds to <b>20.10</b> — a quarter of a bed, against the four beds a 10% error in the arrival rate costs. The profile is implemented, off by default, and documented as not mattering, which is a cheaper outcome than an argument about whether it does.</p>
+      <div class="err"><b>ScenarioError:</b> hour_profile is "measured" but no profile was supplied; it is read from the cohort, never invented</div>
+    </div>
+  </div>
+
+  <div class="basics">
+    <div class="label">In plain terms · why repeating a run is not the same as being right</div>
+    <p>Run the simulation once and you get one possible year: a year in which, by luck, three long-stay patients happened to arrive the same week. Run it two hundred times and you learn the shape of the luck — how often that week happens, how bad it gets when it does. What two hundred runs cannot tell you is whether eight arrivals a day was the right number to start from. The repetitions shrink one kind of uncertainty, the kind that comes from random draws, and leave the other kind — the kind that comes from your assumptions being wrong — exactly where it was. The table in the previous section measures both, and the second is larger.</p>
+  </div>
+
+  <div class="section-head" style="margin-top:36px">
+    <div class="eyebrow">The sampler</div>
+    <h3>The correction that makes it worse</h3>
+  </div>
+  <p class="prose">Drawing an estimate for one patient and an error from another does not reproduce the cohort exactly. Measured against the real distribution of remaining stays, the sampler's mean comes out 2.4% high, its 95th <a class="term" href="#g-percentile">percentile</a> 3.9% low, and its median <b>19.8%</b> high. The median is the uncomfortable one: a reader who looks at "typical stay" will see 1.43 days where the cohort says 1.19.</p>
+  <p class="prose">The obvious repair is to centre the residual pool so the sampler reproduces the cohort's median. It was tried. It is worse in every column.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Sampler bias against the measured cohort, and the error each choice leaves in mean occupancy.</caption>
+      <thead><tr><th scope="col">Residual pool</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">p95</th><th scope="col">Error in mean beds</th></tr></thead>
+      <tbody>
+        <tr class="best"><th scope="row">As M3 measured it</th><td class="num">+2.4%</td><td class="num">+19.8%</td><td class="num">−3.9%</td><td class="num">+1.5%</td></tr>
+        <tr><th scope="row">Centred on its mean</th><td class="num">+1.8%</td><td class="num">+18.7%</td><td class="num">−4.3%</td><td class="num">+0.9%</td></tr>
+        <tr><th scope="row">Centred on its median</th><td class="num bad">+11.7%</td><td class="num bad">+33.2%</td><td class="num">+3.1%</td><td class="num bad">+10.7%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">Median-centring — the correction aimed squarely at the worst column — makes the median worse, the mean five times worse and the occupancy answer seven times worse. Mean-centring buys six tenths of a percentage point of occupancy accuracy and leaves the median essentially where it was. D3 takes neither: the pool ships as M3 measured it, the bias is published in the audit, and the reason is that centring is a quantity computed from the cohort, which is a fitted step, in the one milestone that claims to fit nothing. Six tenths of a point is not worth that claim.</p>
+</section>
+
+<section id="capacity">
+  <div class="section-head">
+    <div class="eyebrow">The operational question</div>
+    <h2>Capacity, and what a full unit hides</h2>
+  </div>
+  <p class="prose">"How many beds do we need?" has no answer, because need depends on how often you are prepared to turn someone away. What the simulation can do is attach a cost to each bed count. At 8 arrivals a day with the measured spread, unconstrained demand averages <b>20.32</b> beds, sits at 20 on a median day, reaches <b>28</b> on one day in twenty and <b>32</b> on one in a hundred. The worst day in 200 simulated years reached 39.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>What each bed count costs, same arrivals. A patient who cannot be admitted is refused, not queued — see D5.</caption>
+      <thead><tr><th scope="col">Beds</th><th scope="col">Patients refused a year</th><th scope="col">Share of arrivals</th><th scope="col">Occupancy you would observe</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">22</th><td class="num bad">312</td><td class="num bad">10.7%</td><td class="num">17.97</td></tr>
+        <tr><th scope="row">25</th><td class="num">147</td><td class="num">5.0%</td><td class="num">19.16</td></tr>
+        <tr><th scope="row">30</th><td class="num good">24</td><td class="num good">0.8%</td><td class="num">20.02</td></tr>
+        <tr><th scope="row">35</th><td class="num good">2</td><td class="num good">0.1%</td><td class="num">20.20</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">The last column is the one worth sitting with. Demand is 20.32 beds in every row — the arrivals and the stays never changed. But a 22-bed unit <i>observes</i> itself running at 17.97, because the 312 patients it turned away are not in its occupancy statistics. A unit that measured its own average occupancy at 18 beds and concluded it had capacity to spare would be reading the consequence of its own shortage as evidence of sufficiency.</p>
+  <p class="prose">This is the clearest case in the whole project of a measurement that is accurate and conclusion-destroying, and it is only visible because the simulation knows the demand it suppressed. A real unit does not have that column. It is also the strongest argument for the thing this plan keeps insisting on: the number on the screen is a consequence of assumptions, and reading it without them produces confident mistakes in the direction that feels like good news.</p>
+  <div class="basics">
+    <div class="label">In plain terms · why the tail sets the bed count</div>
+    <p>Of the 1,595 stays in the cohort, the <b>113</b> that run more than a further week — 7.1% of the patients — account for <b>38.7%</b> of all the bed-days; the longest tenth account for 46.2%. A bed is occupied by time, not by patients, so a unit's size is set by the people who stay longest rather than the people who come most often. That is why M3's slice table matters operationally even though it was bad news: the model is worse than a one-line rule for most patients and better for the long-stay ones, and the long-stay ones are the ones a bed count is about. It is also why the point-estimate row in the first table collapses so badly — discarding the spread discards precisely the patients that fill the ward.</p>
+  </div>
+</section>
+
+<section id="leak">
+  <div class="section-head">
+    <div class="eyebrow">The signature failure mode</div>
+    <h2>Four new ways to mislead</h2>
+  </div>
+  <p class="prose">M2's leak rungs were about time and M3's were about the exam. M4 fits nothing, so it cannot leak in either sense — and that is exactly what makes its failures harder to see. A simulation cannot cheat on a test it never sits. It can only produce a number that is confidently, reproducibly and testably wrong about the world, and each of these four does.</p>
+  <div class="ladder">
+    <div class="rung">
+      <div class="num">1</div>
+      <h3>A result without its assumptions</h3>
+      <p>"The unit needs 25 beds" is not a finding, it is the back half of one. Detached from "at 8 arrivals a day, with this patient mix, refusing 5% of them", it is a claim about a hospital that this project has no standing to make. The scenario object carries its assumptions inside the result rather than beside it, and the audit has no place to write a figure that is not attached to the scenario that produced it.</p>
+      <div class="err"><b>ScenarioError:</b> occupancy figure written without a scenario; every number in this report names the assumptions it came from</div>
+    </div>
+    <div class="rung">
+      <div class="num">2</div>
+      <h3>Repetitions mistaken for confidence</h3>
+      <p>Two hundred runs produce a tight interval around the mean, and the tightness is real — about the draws. Quoted without that qualifier it reads as confidence about the ward. The measured arrival <a class="term" href="#g-sensitivity">sensitivity</a> is the antidote and it is published beside every interval: Monte Carlo noise at 200 runs is 0.047 beds, while a 10% error in the arrival rate is two beds, twenty times larger.</p>
+      <div class="err"><b>ScenarioError:</b> interval requested without the sensitivity band; Monte Carlo spread is 0.047 beds and the arrival assumption is worth 2.07</div>
+    </div>
+    <div class="rung">
+      <div class="num">3</div>
+      <h3>A point estimate smuggled back in</h3>
+      <p>The single most damaging thing a future reader can do with this code is pass M3's estimates as service times and skip the residual draw. It runs, it is fast, it looks tidier, and it under-counts the ward by six beds. The simulation therefore refuses a service-time source that carries no spread, by name, rather than trusting anyone to remember.</p>
+      <div class="err"><b>ScenarioError:</b> service_times='model_point' has no spread; measured at 13.81 beds against 19.88. Use 'model_spread' or publish both</div>
+    </div>
+    <div class="rung">
+      <div class="num">4</div>
+      <h3>The word "forecast"</h3>
+      <p>Not a code path, a habit — and the one most likely to happen in a slide rather than a repository. The permitted output has been written into the contract since M1: patient-level retrospective estimates and explicitly simulated occupancy, never a forecast of a named ward. M4 is the milestone where that sentence finally has something to restrain, so the audit carries it, and a test reads it back.</p>
+      <div class="err"><b>ProtocolError:</b> permitted output is "explicitly simulated occupancy"; this report describes itself as a forecast</div>
+    </div>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · why these are harder to catch than M3's</div>
+    <p>M3's leaks all made a number better than it should have been, so there was always a comparison that would expose them: fit honestly, fit dishonestly, see the gap. M4's have no honest counterpart to compare against, because there is no true answer in the data — no real occupancy series exists to be wrong about. Each of these four produces a number that is internally correct and externally meaningless, and no amount of testing the arithmetic will find them. They are caught by refusing to let the arithmetic be separated from the premises that produced it, which is a design decision rather than a check.</p>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="section-head">
+    <div class="eyebrow">How we will know it works</div>
+    <h2>Tests and checks</h2>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Must hold</h3>
+      <ul class="prose">
+        <li>The same scenario and the same seed produce the same occupancy, to the last bed, on any machine and in any order.</li>
+        <li>Mean occupancy matches what queueing arithmetic says it must: arrivals a day times mean stay in days, within the Monte Carlo noise. <a class="term" href="#g-little">Little's law</a> is the one external check this milestone has, and it is free.</li>
+        <li>Every figure in the audit names the scenario that produced it, and every scenario states all five of its assumptions.</li>
+        <li>Nothing in <code>simulate.py</code> or <code>occupancy.py</code> imports <code>model</code>, <code>evaluate</code>, <code>features</code> or <code>sklearn</code> — asserted by reading the modules, so "M4 fits nothing" is checked rather than claimed.</li>
+        <li>The warm-up is discarded: a run recording from day 0 and a run recording from day 60 differ, and the second is the one reported.</li>
+        <li>A patient refused when the unit is full never appears in the occupancy count, and the refusal is counted.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Must fail on bad input</h3>
+      <ul class="prose">
+        <li>A scenario with any assumption left unset — no silent default for arrival rate, bed count, mix, seed or repetitions.</li>
+        <li>A service-time source with no spread, by name.</li>
+        <li>A warm-up shorter than the measured settling time, or a repetition count of one.</li>
+        <li>An occupancy figure written to the audit without the scenario attached to it.</li>
+        <li>A report that describes its own output as a forecast or a prediction of a real unit.</li>
+        <li>A reported figure the simulation audit does not hold — the check this project has had since M1, now covering a fourth report.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="prose">One of these deserves the treatment M2's and M3's best rungs got. Before trusting the refusal of a spread-free service-time source, the test runs the forbidden thing and shows that it would have produced a visibly lower occupancy — 13.81 beds against 19.88, a third of the unit. A refusal nobody can see working is a refusal nobody can trust, and this project has been checking for dead smoke alarms since Cohort Atlas found one.</p>
+  <p class="prose">The Little's-law check is the only test in Bedline that compares the code against something outside it. If arrivals are <a class="term" href="#g-poisson">Poisson</a> at 8 a day and the sampled stays average 2.53 days, then long-run occupancy must be 20.3 beds, by an identity that holds regardless of the distribution's shape. The simulation reports 20.32. That agreement does not make the scenario right — it makes the arithmetic right, which is a smaller claim and the only one available here.</p>
+</section>
+
+<section id="decisions">
+  <div class="section-head">
+    <div class="eyebrow">Your call</div>
+    <h2>Decisions for you</h2>
+  </div>
+  <p class="prose">Ten decisions, each with the measurement behind it. None needs an account, a key, a paid service or an install — a change from Plans 01 and 03. D2 is the one the whole milestone turns on, D3 is the one where the obvious correction loses, and D8 is the one that decides how much of this project ships as a screen.</p>
+
+  <div class="decisions">
+    <div class="decision"><div class="k">D1</div><div class="q">What one arrival into the simulation represents.</div><div class="rec"><b>Recommended: a patient crossing hour 24</b>, not a unit admission. The service time is then exactly the quantity M1 defined, M2 built features for and M3 estimated, and the prediction-time boundary never re-enters the simulation. The cost is that the model is of a unit's post-24-hour population rather than of a whole ICU, which is a narrower object and has to be said in those words every time it is described.</div></div>
+
+    <div class="decision"><div class="k">D2</div><div class="q">Where service times come from.</div><div class="rec"><b>Recommended: the model's estimate plus an error drawn from M3's measured residual pool</b>, with resampling of the cohort's true stays published beside it as the model-free control. On the whole cohort the two agree within half a bed and the model buys nothing. On a ward whose case mix is not the cohort's they diverge violently: for the sicker quarter the model-free method says 19.79 beds where 33.32 is right, an error of <b>40.6%</b>, while the model's error is 3.5%. Both are reported for every scenario, because the gap between them is the honest measure of how much the scenario depends on the model being a good sorter.</div></div>
+
+    <div class="decision"><div class="k">D3</div><div class="q">Whether the sampler's bias is corrected.</div><div class="rec"><b>Recommended: no — publish it uncorrected.</b> Sampling an estimate and adding a measured error puts the mean 2.4% high, the 95th percentile 3.9% low and the median 19.8% high. Centring the residual pool on its median — the repair aimed at the worst column — makes the median 33.2% high and the occupancy answer 10.7% wrong, seven times worse. Mean-centring buys 0.6 points of occupancy accuracy. Neither is taken: centring is a quantity computed from the cohort, which is a fitted step, and this is the milestone that claims to fit nothing. The bias goes in the audit instead, where a reader can see it.</div></div>
+
+    <div class="decision"><div class="k">D4</div><div class="q">The arrival process.</div><div class="rec"><b>Recommended: a homogeneous Poisson process, with the measured hour-of-day profile available and off by default.</b> The profile is real — admissions peak at 21:00 and trough at noon, a 5.1-fold swing — and it is measured from the cohort rather than invented. It also changes mean occupancy by 0.26 beds, against the 2.07 that a 10% error in the arrival rate costs. It ships, documented as not mattering, so that the next person to wonder has the measurement instead of the argument. Day-of-week and seasonal variation are not modelled at all, because the demo carries no dates to measure them from.</div></div>
+
+    <div class="decision"><div class="k">D5</div><div class="q">What happens when the unit is full.</div><div class="rec"><b>Recommended: refuse and count, never queue.</b> An ICU at capacity <a class="term" href="#g-diversion">diverts</a> or boards elsewhere; it does not hold a waiting room, and a queue would invent a mechanism the data says nothing about. The refusals are counted and published, and so is the consequence that makes this decision matter: a 22-bed unit under this demand observes itself averaging 17.97 beds while suppressing 312 admissions a year. Reading that 17.97 as spare capacity is the most plausible real-world misuse of this entire project.</div></div>
+
+    <div class="decision"><div class="k">D6</div><div class="q">How long the run is and how many times it repeats.</div><div class="rec"><b>Recommended: 60 warm-up days, 365 recorded days, 200 runs.</b> Measured: occupancy settles to within 2% by day 17, so 60 is three and a half times over; one run's mean has a standard deviation of 0.659 beds and 43 runs bring the standard error below a tenth of a bed, so 200 is four and a half times over. Both are generous because both are free — the whole set costs 0.14 seconds — and because a cheap margin here removes an entire class of argument about whether a difference is real.</div></div>
+
+    <div class="decision"><div class="k">D7</div><div class="q">Whether the simulation is ever validated against reality.</div><div class="rec"><b>Recommended: no, and the reason is published rather than implied.</b> The eICU demo records the year a patient was discharged and the time of day, but never the date. No admission timeline can be reconstructed, so no real occupancy series exists to compare a simulated one against. Little's law checks the arithmetic; nothing available checks the premises. This is the sentence that has to appear in the case study, in the README and in the audit, because every other framing of this milestone overstates it.</div></div>
+
+    <div class="decision"><div class="k">D8</div><div class="q">Whether M4 builds the scenario screen.</div><div class="rec"><b>Recommended: no — M4 builds the simulation, a CLI and the committed scenarios; the screen is site work.</b> The portfolio site is where a scenario planner belongs, and this project is not on it yet. What M4 ships is the thing a screen would need: named scenarios in a committed file, an audit holding every figure, and a result object that carries its assumptions inside it so no interface can display a number without them. Building a form now would mean designing an interface for a site that has no Bedline room in it.</div></div>
+
+    <div class="decision"><div class="k">D9</div><div class="q">Whether a discrete-event framework is used.</div><div class="rec"><b>Recommended: no, and the reason is a measurement of the problem rather than a preference.</b> Stays here do not interact — one patient's length does not depend on another's — so unconstrained occupancy is an interval-overlap count, which numpy does in one expression over 200 runs in 0.14 seconds. The finite-bed case does interact, and it is twelve lines of explicit Python. A framework would add a process model, a scheduler and a dependency to express that. If a future scenario needs priorities, pre-emption or transfers between units, this decision should be revisited rather than worked around.</div></div>
+
+    <div class="decision"><div class="k">D10</div><div class="q">What goes into the public repository.</div><div class="rec"><b>Recommended: commit <code>scenarios.json</code> and <code>simulation-audit.json</code>; commit no run traces.</b> The named scenarios are the assumptions, and they are the part a reader is entitled to disagree with, so they belong in version control where a change to them shows up in a diff. The audit holds every figure on this page. The per-run occupancy traces are 200 × 365 numbers per scenario, rebuildable from the seed in under a second, and committing them would be committing a cache.</div></div>
+  </div>
+</section>
+
+<section id="boundaries">
+  <div class="section-head">
+    <div class="eyebrow">Boundaries</div>
+    <h2>Not in this plan</h2>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Out of scope for M4</h3>
+      <ul class="prose">
+        <li><b>No forecast of any real unit.</b> Not a soft disclaimer — a structural fact. There is no date in the data, so there is no timeline to forecast and nothing to be checked against.</li>
+        <li><b>No fitted anything.</b> No arrival rate estimated from data, no stay distribution fitted to a parametric family, no residual pool re-centred. The only fitted object in the milestone was fitted in M3 and arrives as a file.</li>
+        <li><b>No queueing, priorities or transfers.</b> A refused patient leaves the model. Stepping down to a ward, boarding in recovery and transferring between units are all real and all unmeasurable here.</li>
+        <li><b>No staffing, cost or outcome modelling.</b> Beds are the only resource. Nurses, ventilators and money are the next three questions and none of them is in this snapshot.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Deliberately left to later</h3>
+      <ul class="prose">
+        <li><b>The scenario screen</b> (D8) — the interface belongs on the portfolio site, which has no Bedline room yet.</li>
+        <li><b>The case study</b> — the write-up that explains to a reader why three milestones of modelling moved the planning answer by half a bed. It needs this milestone's figures first.</li>
+        <li><b>Day-of-week and seasonal arrivals</b> — measurable in the full eICU-CRD, which needs credentialing, and meaningless in the demo.</li>
+        <li><b>A first-24-hours model</b> — would let an arrival be a unit admission rather than an hour-24 crossing (D1), and is a different project's worth of work.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="section-head">
+    <div class="eyebrow">Reference</div>
+    <h2>Glossary</h2>
+  </div>
+  <dl class="glossary">
+    <div id="g-occupancy">
+      <dt>Occupancy</dt>
+      <dd>The number of beds in use at a moment, or averaged over a period. Measured here at midday on each simulated day, so one run of 365 recorded days produces 365 numbers and 200 runs produce 73,000. "Mean occupancy" throughout this plan is the average of all of them.</dd>
+    </div>
+
+    <div id="g-des">
+      <dt>Discrete-event simulation</dt>
+      <dd>Simulating a system by stepping from one event to the next — an arrival, a discharge — rather than by advancing a clock in fixed ticks. Bedline's unconstrained case does not need the machinery, because stays do not interact: it counts how many intervals overlap each day. The finite-bed case is a genuine discrete-event model, written out in twelve lines rather than imported (D9).</dd>
+    </div>
+
+    <div id="g-monte-carlo">
+      <dt>Monte Carlo</dt>
+      <dd>Answering a question by generating many random examples and looking at the spread, instead of solving it algebraically. Named for the casino. Its characteristic trap is that more repetitions always produce a tighter answer, which feels like more certainty and is only ever certainty about the draws.</dd>
+    </div>
+
+    <div id="g-service-time">
+      <dt>Service time</dt>
+      <dd>Queueing-theory's name for how long one customer occupies a server. Here: how long a patient occupies a bed after hour 24. Four sources for it are compared in this plan, and the choice between them moves the answer by six beds.</dd>
+    </div>
+
+    <div id="g-residual-pool">
+      <dt>Residual pool</dt>
+      <dd>The 1,595 measured errors M3 left behind, as differences of logs: what the model got wrong, patient by patient, scored on folds it had not been fitted on. Not a fitted distribution with a shape and parameters — the errors themselves, resampled. It is the one object M4 takes from M3 that matters.</dd>
+    </div>
+
+    <div id="g-point-estimate">
+      <dt>Point estimate</dt>
+      <dd>A single number offered as the answer, with no spread attached. M3's 1.84-day error is a statement about point estimates. Feeding them into this simulation under-counts a 20-bed unit by six beds, which is the central finding of this plan.</dd>
+    </div>
+
+    <div id="g-skew">
+      <dt>Right-skewed</dt>
+      <dd>A distribution with a long tail on the high side: most values small, a few very large. Remaining ICU stay is strongly right-skewed — median 1.19 days, mean 2.47, longest over 30. For such a quantity the typical value and the average value are different questions, and a bed count depends on the second.</dd>
+    </div>
+
+    <div id="g-bed-day">
+      <dt>Bed-day</dt>
+      <dd>One bed occupied for one day. The unit a capacity plan is actually denominated in, and the reason the long-stay tail dominates: 7.1% of this cohort's stays account for 38.7% of its 3,947 bed-days.</dd>
+    </div>
+
+    <div id="g-case-mix">
+      <dt>Case mix</dt>
+      <dd>What kind of patients a unit admits, as distinct from how many. Two wards with identical arrival rates and wildly different case mixes need wildly different bed counts — 33 against 10 in the measurement in this plan. It is the one place the fitted model is worth more than a resampling of the cohort.</dd>
+    </div>
+
+    <div id="g-poisson">
+      <dt>Poisson process</dt>
+      <dd>The standard model for events that arrive independently at a constant average rate: eight a day on average, but some days five and some days twelve, with the variability following from the rate rather than being chosen separately. "Homogeneous" means the rate does not change with the hour or the season — which here is an assumption, not a measurement, because the demo carries no dates.</dd>
+    </div>
+
+    <div id="g-little">
+      <dt>Little's law</dt>
+      <dd>In any stable queue, the average number in the system equals the arrival rate times the average time each one spends there. Eight arrivals a day times 2.53 days is 20.3 beds. It holds whatever the distribution's shape, which makes it the only check in this milestone that compares the code against something outside itself.</dd>
+    </div>
+
+    <div id="g-warm-up">
+      <dt>Warm-up</dt>
+      <dd>The simulated days discarded at the start, while an initially empty unit fills to its steady level. Measured here at 17 days to within 2%; 60 are discarded. Reporting the warm-up period as if it were a result makes a unit look emptier than it is.</dd>
+    </div>
+
+    <div id="g-seed">
+      <dt>Seed</dt>
+      <dd>The number that starts a random generator. Fix it and the same "random" draws come out every time, on any machine. A scenario is quotable only if someone else can reproduce it, so the seed is one of the five assumptions a scenario must state.</dd>
+    </div>
+
+    <div id="g-sensitivity">
+      <dt>Sensitivity analysis</dt>
+      <dd>Changing an assumption on purpose to see how far the answer moves. Here it is what establishes the ordering that the whole plan rests on: dropping the spread moves the answer 6.55 beds, a 10% error in arrivals moves it 2.07, and swapping the entire fitted model moves it 0.46.</dd>
+    </div>
+
+    <div id="g-diversion">
+      <dt>Diversion</dt>
+      <dd>What happens to a patient a full unit cannot admit: they go elsewhere. Modelled here as a refusal that is counted and then forgotten, because the demo says nothing about where they went (D5). Its consequence is that a unit at capacity observes a lower occupancy than its demand, which is the most misleading number this project can produce.</dd>
+    </div>
+
+    <div id="g-conformal">
+      <dt>Split conformal prediction</dt>
+      <dd>Turning a point estimate into an interval by measuring, on held-back data the model never saw, how wrong estimates like it tend to be, and taking the appropriate <a class="term" href="#g-percentile">percentile</a> of those errors. M3 measured 80.6% coverage against a promised 80%. M4 uses the errors themselves rather than the interval, but it is the same object.</dd>
+    </div>
+
+    <div id="g-percentile">
+      <dt>Percentile</dt>
+      <dd>The value below which a given share of a set falls: the 95th percentile of daily occupancy is the level exceeded on one day in twenty. Bedline uses the nearest-rank convention throughout — take the ceiling of the rank, never interpolate between neighbours — declared in <code>contract.py</code> since M1 because the alternatives differ by enough to matter at small n.</dd>
+    </div>
+
+    <div id="g-boundary">
+      <dt>Prediction-time boundary</dt>
+      <dd>The rule that every feature must be computable at minute 1,440 of a stay and nothing later. M1 wrote it, M2's SQL enforces it, M3's folds respect it, and M4 inherits it by defining an arrival as a patient crossing that moment rather than a unit admission (D1).</dd>
+    </div>
+
+    <div id="g-baseline">
+      <dt>Baseline</dt>
+      <dd>The simplest defensible answer, computed first so later work has something to beat. Bedline's is the median remaining stay: 1.19 days to everyone. It lost to the model by two hours on patient-level error, and in this plan it loses by half a bed on occupancy — which says more about the question than about either method.</dd>
+    </div>
+
+    <div id="g-reproducible">
+      <dt>Reproducible</dt>
+      <dd>Someone else runs the command and gets your number. In this milestone it means more than usual: because M3's estimates are committed as a CSV, every figure on this page can be regenerated by a reader with numpy and nothing else — no model fit, no scikit-learn, no PhysioNet account.</dd>
+    </div>
+  </dl>
+</section>
+
+<footer>Bedline · Plan 04 · revision 1 · 16 Dec 2026 · source files: <code>data/features/predictions.csv</code>, <code>reports/model-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
+
+</main>
+</div>
+<script>
+// Highlight the contents entry for the section currently in view.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var targets = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var current = targets.filter(function (t) { return visible[t.id]; }).pop();
+    if (!current) return;
+    links.forEach(function (a) { a.classList.remove('active'); });
+    byId[current.id].classList.add('active');
+  }, { rootMargin: '0px 0px -65% 0px' });
+  targets.forEach(function (t) { io.observe(t); });
+})();
+</script>
+</body>
+</html>

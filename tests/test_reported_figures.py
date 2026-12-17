@@ -37,7 +37,9 @@ PLANS_DIR = REPO_ROOT / "docs" / "plans"
 #: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
 #: pills agree, so a plan cannot be marked built while its figures go unchecked,
 #: and cannot be quietly exempted while claiming to be finished.
-PENDING_PLANS: set[str] = set()
+# Plan 04 is awaiting approval: its figures come from the M4 probes, and the
+# simulation audit that will back them does not exist until M4 is built.
+PENDING_PLANS: set[str] = {"plan-04-simulate-capacity.html"}
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
