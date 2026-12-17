@@ -232,6 +232,11 @@ dl.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; }
 @media (max-width: 760px) { dl.glossary { grid-template-columns: 1fr; } }
 
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
+
+/* A sample error belongs under the prose it illustrates, not in the 56px
+   number column. The narrow-screen rule already said so; this says it at
+   every width. */
+.rung .err { grid-column: 2 / -1; }
 </style>
 </head>
 <body>

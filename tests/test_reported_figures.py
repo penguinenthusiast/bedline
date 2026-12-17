@@ -37,7 +37,7 @@ PLANS_DIR = REPO_ROOT / "docs" / "plans"
 #: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
 #: pills agree, so a plan cannot be marked built while its figures go unchecked,
 #: and cannot be quietly exempted while claiming to be finished.
-PENDING_PLANS: set[str] = set()
+PENDING_PLANS: set[str] = {"plan-03-evaluate-stay-estimates.html"}
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
