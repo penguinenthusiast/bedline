@@ -14,7 +14,8 @@ and the reason is the most useful thing here. See
 [Plan 01](docs/plans/plan-01-hour-24-boundary-audit.html) for the cohort,
 [Plan 02](docs/plans/plan-02-feature-table.html) for the table,
 [Plan 03](docs/plans/plan-03-evaluate-stay-estimates.html) for the model and
-[Plan 04](docs/plans/plan-04-simulate-capacity.html) for the simulation.
+[Plan 04](docs/plans/plan-04-simulate-capacity.html) for the simulation, and
+[the case study](docs/case-study.html) for the argument the four of them add up to.
 
 ---
 
@@ -223,13 +224,15 @@ build their own rows and always run.
 | `reports/*.json` | Every figure this project quotes, one file per milestone |
 | `docs/prediction-contract.md` | The contract in prose |
 | `docs/data-source.md` | Why this snapshot, what the alternatives cost |
+| `docs/case-study.html` | The whole argument, and seven corrected figures |
 
 ## How the figures stay honest
 
 Every number above comes from `reports/cohort-audit.json`,
 `reports/feature-audit.json`, `reports/model-audit.json` or
 `reports/simulation-audit.json`.
-`tests/test_reported_figures.py` reads this README and the plans back and fails
+`tests/test_reported_figures.py` reads this README, the plans and the case
+study back and fails
 in both directions: a published figure that does not appear in the prose, and
 a number in the prose that the audit report does not hold. Adding a figure to
 a sentence without adding it to the audit is itself a failure.

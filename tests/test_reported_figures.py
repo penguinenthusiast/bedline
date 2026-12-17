@@ -31,6 +31,7 @@ from bedline import audit, coverage, evaluate, occupancy
 
 REPO_ROOT = audit.REPO_ROOT
 README = REPO_ROOT / "README.md"
+CASE_STUDY = REPO_ROOT / "docs" / "case-study.html"
 PLANS_DIR = REPO_ROOT / "docs" / "plans"
 
 #: Plans whose figures are measurements taken while the plan was being written,
@@ -64,11 +65,11 @@ ALLOWED_NON_FIGURES = {1440, 1441, 2014, 2015, 2026, 2027, 4320, 5760, 8215}
 
 #: (dotted path into the report, format spec, documents that must carry it)
 PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    ("source_rows.unit_stays", "{:,}", ("readme", "plan")),
-    ("cohort.stays", "{:,}", ("readme", "plan")),
-    ("cohort.patients", "{:,}", ("readme", "plan")),
+    ("source_rows.unit_stays", "{:,}", ("readme", "plan", "case")),
+    ("cohort.stays", "{:,}", ("readme", "plan", "case")),
+    ("cohort.patients", "{:,}", ("readme", "plan", "case")),
     ("cohort.hospital_stays", "{:,}", ("plan",)),
-    ("cohort.hospitals", "{:,}", ("plan",)),
+    ("cohort.hospitals", "{:,}", ("plan", "case")),
     ("cohort.patients_with_more_than_one_stay", "{:,}", ("plan",)),
     ("cohort.exit_alive", "{:,}", ("plan",)),
     ("cohort.exit_died_in_unit", "{:,}", ("plan",)),
@@ -92,7 +93,7 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     # M2. The feature table, the folds, and the two measurements that decided
     # the shape of the table against what Plan 01 had sketched.
     ("features.feature_table.rows", "{:,}", ("readme", "plan")),
-    ("features.feature_table.columns", "{:d}", ("readme", "plan")),
+    ("features.feature_table.columns", "{:d}", ("readme", "plan", "case")),
     ("features.cell_shape.stay_and_test_pairs", "{:,}", ("readme", "plan")),
     ("features.cell_shape.pairs_with_one_result", "{:,}", ("readme", "plan")),
     ("features.cell_shape.share_with_one_result", "{:.1f}", ("readme", "plan")),
@@ -103,28 +104,28 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "{:.0f}",
         ("readme", "plan"),
     ),
-    ("features.missingness.rows_with_no_blank_at_all", "{:,}", ("readme", "plan")),
+    ("features.missingness.rows_with_no_blank_at_all", "{:,}", ("readme", "plan", "case")),
     ("features.splits.hospital_holdout.hospitals_held_out", "{:d}", ("plan",)),
     ("features.splits.hospital_holdout.stays_held_out", "{:,}", ("plan",)),
     ("features.splits.hospital_holdout.share_of_cohort", "{:.1f}", ("plan",)),
     ("features.splits.hospital_holdout.patients_at_more_than_one_hospital", "{:d}", ("plan",)),
-    ("features.pre_admission_sensitivity.rows_before_unit_admission", "{:,}", ("plan",)),
+    ("features.pre_admission_sensitivity.rows_before_unit_admission", "{:,}", ("plan", "case")),
     ("features.pre_admission_sensitivity.share_predating_this_hospital_stay", "{:.1f}", ("plan",)),
     ("features.pre_admission_sensitivity.earliest_offset_days", "{:.1f}", ("plan",)),
     # M3. The headline figure is published with the decomposition that
     # qualifies it, never on its own -- D5 is a decision about the write-up as
     # much as about the report, and these pairs are how it is enforced.
-    ("model.headline.model_mean_absolute_error_days", "{:.2f}", ("readme", "plan")),
-    ("model.headline.baseline_mean_absolute_error_days", "{:.2f}", ("readme", "plan")),
-    ("model.headline.gain_hours", "{:.2f}", ("readme", "plan")),
-    ("model.headline.gain_percent", "{:.1f}", ("readme", "plan")),
-    ("model.headline.stays_closer_percent", "{:.1f}", ("readme", "plan")),
+    ("model.headline.model_mean_absolute_error_days", "{:.2f}", ("readme", "plan", "case")),
+    ("model.headline.baseline_mean_absolute_error_days", "{:.2f}", ("readme", "plan", "case")),
+    ("model.headline.gain_hours", "{:.2f}", ("readme", "plan", "case")),
+    ("model.headline.gain_percent", "{:.1f}", ("readme", "plan", "case")),
+    ("model.headline.stays_closer_percent", "{:.1f}", ("readme", "plan", "case")),
     ("model.headline.folds_won", "{:d}", ("plan",)),
-    ("model.tail.tail_stays", "{:d}", ("readme", "plan")),
-    ("model.tail.tail_share", "{:.1f}", ("plan",)),
-    ("model.tail.tail_baseline_mae", "{:.2f}", ("readme", "plan")),
-    ("model.tail.tail_model_mae", "{:.2f}", ("readme", "plan")),
-    ("model.tail.rest_stays", "{:,}", ("readme", "plan")),
+    ("model.tail.tail_stays", "{:d}", ("readme", "plan", "case")),
+    ("model.tail.tail_share", "{:.1f}", ("plan", "case")),
+    ("model.tail.tail_baseline_mae", "{:.2f}", ("readme", "plan", "case")),
+    ("model.tail.tail_model_mae", "{:.2f}", ("readme", "plan", "case")),
+    ("model.tail.rest_stays", "{:,}", ("readme", "plan", "case")),
     ("model.hospital_holdout.stays", "{:d}", ("plan",)),
     ("model.hospital_holdout.baseline_mae", "{:.2f}", ("plan",)),
     ("model.hospital_holdout.model_mae", "{:.2f}", ("plan",)),
@@ -135,33 +136,73 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     # M4. The ordering the milestone exists to publish, and the two figures
     # that give it its shape: what the spread is worth, and what the whole
     # fitted model is worth. Neither is quotable without the other.
-    ("simulation.what_moves_the_answer_beds.dropping_the_spread", "{:.2f}", ("readme", "plan")),
+    (
+        "simulation.what_moves_the_answer_beds.dropping_the_spread",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
     (
         "simulation.what_moves_the_answer_beds.swapping_the_whole_model",
         "{:.2f}",
-        ("readme", "plan"),
+        ("readme", "plan", "case"),
     ),
-    ("simulation.what_moves_the_answer_beds.arrival_rate_by_10_pct", "{:.2f}", ("readme", "plan")),
-    ("simulation.by_service_time.measured.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
+    (
+        "simulation.what_moves_the_answer_beds.arrival_rate_by_10_pct",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
+    (
+        "simulation.by_service_time.measured.mean_occupancy_beds",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
     ("simulation.by_service_time.baseline_spread.mean_occupancy_beds", "{:.2f}", ("plan",)),
-    ("simulation.by_service_time.model_spread.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
-    ("simulation.by_service_time.model_point.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
-    ("simulation.by_service_time.model_point.days_over_nominal_beds_pct", "{:.2f}", ("plan",)),
+    (
+        "simulation.by_service_time.model_spread.mean_occupancy_beds",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
+    (
+        "simulation.by_service_time.model_point.mean_occupancy_beds",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
+    (
+        "simulation.by_service_time.model_point.days_over_nominal_beds_pct",
+        "{:.2f}",
+        ("plan", "case"),
+    ),
     ("simulation.bed_days.tail_share_of_bed_days_pct", "{:.1f}", ("readme", "plan")),
-    ("simulation.case_mix.sicker_quarter.what_actually_happens_beds", "{:.2f}", ("readme", "plan")),
+    (
+        "simulation.case_mix.sicker_quarter.what_actually_happens_beds",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
     (
         "simulation.case_mix.sicker_quarter.cohort_resampling_error_pct",
         "{:.1f}",
-        ("readme", "plan"),
+        ("readme", "plan", "case"),
     ),
-    ("simulation.case_mix.sicker_quarter.model_spread_error_pct", "{:.1f}", ("readme", "plan")),
+    (
+        "simulation.case_mix.sicker_quarter.model_spread_error_pct",
+        "{:.1f}",
+        ("readme", "plan", "case"),
+    ),
     ("simulation.case_mix.easier_quarter.cohort_resampling_error_pct", "{:.1f}", ("plan",)),
-    ("simulation.sampler_bias.as_measured.median_bias_pct", "{:.1f}", ("plan",)),
-    ("simulation.sampler_bias.median_centred.median_bias_pct", "{:.1f}", ("plan",)),
+    ("simulation.sampler_bias.as_measured.median_bias_pct", "{:.1f}", ("plan", "case")),
+    ("simulation.sampler_bias.median_centred.median_bias_pct", "{:.1f}", ("plan", "case")),
     ("simulation.repetitions.spread_of_one_run_beds", "{:.2f}", ("plan",)),
-    ("simulation.refusals_hide_demand.observed_occupancy_beds", "{:.2f}", ("readme", "plan")),
-    ("simulation.refusals_hide_demand.patients_refused_per_year", "{:,.0f}", ("readme", "plan")),
-    ("simulation.littles_law.implied_beds", "{:.2f}", ("plan",)),
+    (
+        "simulation.refusals_hide_demand.observed_occupancy_beds",
+        "{:.2f}",
+        ("readme", "plan", "case"),
+    ),
+    (
+        "simulation.refusals_hide_demand.patients_refused_per_year",
+        "{:,.0f}",
+        ("readme", "plan", "case"),
+    ),
+    ("simulation.littles_law.implied_beds", "{:.2f}", ("plan", "case")),
 )
 
 
@@ -268,7 +309,10 @@ class PublishedFiguresAppearInProse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.report = reports()
-        cls.documents = {"readme": README.read_text(encoding="utf-8")}
+        cls.documents = {
+            "readme": README.read_text(encoding="utf-8"),
+            "case": strip_markup(CASE_STUDY.read_text(encoding="utf-8")),
+        }
         for plan in plans():
             if plan.name in PENDING_PLANS:
                 continue
@@ -292,6 +336,12 @@ class PublishedFiguresAppearInProse(unittest.TestCase):
                     any(pattern.search(text) for text in self._plans().values()),
                     f"no plan carries {path} = {rendered}",
                 )
+            if "case" in where:
+                self.assertRegex(
+                    self.documents["case"],
+                    pattern,
+                    f"docs/case-study.html does not carry {path} = {rendered}",
+                )
 
 
 class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
@@ -311,6 +361,13 @@ class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
             unknown, [], f"README.md quotes figures the audit report does not hold: {unknown}"
         )
 
+    def test_case_study(self):
+        text = strip_markup(CASE_STUDY.read_text(encoding="utf-8"))
+        unknown = sorted(self._grouped_numbers(text) - self.known)
+        self.assertEqual(
+            unknown, [], f"the case study quotes figures the audit does not hold: {unknown}"
+        )
+
     def test_every_plan(self):
         for plan in plans():
             if plan.name in PENDING_PLANS:
@@ -320,6 +377,48 @@ class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
             self.assertEqual(
                 unknown, [], f"{plan.name} quotes figures the audit does not hold: {unknown}"
             )
+
+
+class CorrectionsReachTheReportTheyCorrect(unittest.TestCase):
+    """Each milestone keeps a list of figures it published and later recomputed,
+    so a correction stays on the record instead of being overwritten in silence.
+    The list lives in the module; the committed report is where a reader finds
+    it. In M3 the two fell out of step -- the module held three corrections and
+    the committed audit held none, because the report was written before the
+    list was filled and never rebuilt. Every other figure in that file still
+    reproduced exactly, which is what made it invisible: the only thing stale
+    was the record of what had already been wrong."""
+
+    SOURCES = (
+        ("cohort-audit", audit.SUPERSEDED_FIGURES, audit.load_report),
+        ("feature-audit", coverage.SUPERSEDED_FIGURES, coverage.load_report),
+        ("model-audit", evaluate.SUPERSEDED_FIGURES, evaluate.load_report),
+    )
+
+    def test_the_committed_report_carries_every_correction_the_code_declares(self):
+        for name, declared, load in self.SOURCES:
+            with self.subTest(report=name):
+                self.assertEqual(
+                    list(load()["superseded_figures"]),
+                    [dict(entry) for entry in declared],
+                    f"reports/{name}.json does not match the corrections declared beside "
+                    f"it; rebuild it so the record a reader sees is the record the code "
+                    f"keeps",
+                )
+
+    def test_a_correction_says_what_it_corrects_and_to_what(self):
+        for name, declared, _ in self.SOURCES:
+            for entry in declared:
+                with self.subTest(report=name, figure=entry.get("figure")):
+                    keys = set(entry)
+                    self.assertTrue(
+                        {"figure", "was", "now"} <= keys or {"figure", "corrected_to"} <= keys,
+                        f"a superseded figure in {name} names no replacement: {entry}",
+                    )
+                    self.assertTrue(
+                        {"why", "reason"} & keys,
+                        f"a superseded figure in {name} gives no reason: {entry}",
+                    )
 
 
 class StatusPillsAreHonest(unittest.TestCase):

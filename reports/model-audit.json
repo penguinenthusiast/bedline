@@ -87,7 +87,7 @@
     }
   ],
   "fits_anything": true,
-  "generated_utc": "2026-12-17T06:18:13+00:00",
+  "generated_utc": "2026-12-17T09:17:31+00:00",
   "headline": {
     "baseline_mean_absolute_error_days": 1.924,
     "folds": 5,
@@ -255,7 +255,26 @@
     "rows": 1595
   },
   "snapshot_id": "eicu-crd-demo-2.0",
-  "superseded_figures": [],
+  "superseded_figures": [
+    {
+      "corrected_to": "399, 399, 159",
+      "figure": "398, 399, 160",
+      "where": "Plan 03, revision 1: stays in the second quarter, third quarter and longest tenth",
+      "why": "The probe cut the slices with numpy's percentile, which interpolates between neighbouring values. M1 declared the nearest-rank convention and corrected two published figures to it, so the committed code uses baseline.percentile and the cuts now land on the quartiles the cohort audit states (2.8174 and 5.7035 rather than 2.8146 and 5.7018). Three stays move between neighbouring slices."
+    },
+    {
+      "corrected_to": "0.70, 0.77, 2.72, 3.81, 10.25, 8.84, 8.77",
+      "figure": "0.69, 0.76, 2.71, 3.80, 10.21, 8.80, 8.76",
+      "where": "Plan 03, revision 1: the slice table's errors and median truths",
+      "why": "The same three stays, scored in their new slices. No verdict changes."
+    },
+    {
+      "corrected_to": "80.6%, 4.57 d, 13.3%, 90.0%, 6.18 d, 29.2%",
+      "figure": "80.2%, 4.55 d, 14.2%, 90.3%, 6.27 d, 28.3%",
+      "where": "Plan 03, revision 1: split-conformal coverage, width and tail coverage",
+      "why": "The committed code moves the calibration seed with the fold. The probe used one seed for all five, which shuffles the patients into the same order every time and makes very nearly the same people the calibration set in each fold -- one draw wearing five hats. Both readings keep the promise; this one measures it five independent times."
+    }
+  ],
   "tail": {
     "rest_baseline_mae": 1.13,
     "rest_model_mae": 1.15,

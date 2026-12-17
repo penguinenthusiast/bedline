@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bedline &middot; What is an estimate worth to a bed count?</title>
+<meta name="description" content="A case study: a stay-length model that beats a one-line rule by two hours, put inside a capacity simulation to find out what that is worth to someone deciding how many beds to open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+/* Bedline's case study. The editorial layout is Cohort Atlas's, approved on
+   the design canvas; the palette is Bedline's. The plans use #226b80 on a
+   cool near-white; on this warm paper that reads a shade light, so the ink
+   side of the same hue is used here: #1d5f73 measures 6.7:1 against the
+   paper, which is where Cohort Atlas's ink-violet sits. */
+:root {
+  --paper: #FAF8F4;
+  --ink: #1E2730;
+  --body: #38424C;
+  --muted: #47525C;
+  --faint: #69737C;
+  --rule: #E2DCD0;
+  --rule-soft: #EDE8DE;
+  --accent: #1d5f73;
+  --accent-soft: #A6C0C9;
+  --accent-wash: #EAF1F3;
+  --warn-ink: #8A5A12;
+  --warn-rule: #DCCFA8;
+  --warn-wash: #FCF7E9;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: Inter, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.68 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  padding-left: max(0px, env(safe-area-inset-left, 0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; line-height: 1.14; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: #15485a; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+code { font-family: var(--mono); font-size: 0.86em; }
+strong { font-weight: 600; }
+.eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+.num { font-variant-numeric: tabular-nums; }
+
+#progress { position: fixed; inset: 0 auto auto 0; height: 2px; width: 0; background: var(--accent); z-index: 40; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); }
+
+/* ---- masthead ---- */
+header.mast { padding-top: clamp(40px, 7vw, 84px); }
+header.mast h1 { font-size: clamp(2.1rem, 6.4vw, 4.1rem); font-weight: 700; letter-spacing: -0.02em; max-width: 21ch; margin: 14px 0 0; }
+header.mast .standfirst { font-family: var(--serif); font-size: clamp(1.1rem, 2.3vw, 1.45rem); line-height: 1.5; color: var(--muted); max-width: 54ch; margin-top: 22px; }
+header.mast .byline { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--faint); }
+
+/* ---- the opening scene: one unit, filled two ways ---- */
+.scene { margin: clamp(26px, 4vw, 44px) 0 clamp(40px, 6vw, 72px); }
+.scene-box { position: relative; width: 100%; }
+.scene-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+.scene-strip { position: relative; height: 6.2em; margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.scene-cap { position: absolute; left: 0; right: 0; top: 14px; margin: 0; font-family: var(--serif); font-size: clamp(1.05rem, 2.4vw, 1.4rem); line-height: 1.4; max-width: 42ch; opacity: 0; pointer-events: none; transition: opacity 320ms linear; }
+.js .scene-cap { opacity: 0; }
+.scene-cap.on { opacity: 1; }
+.scene-cap b { color: var(--accent); font-weight: 600; }
+.scene-note { margin-top: 10px; font-size: 12.5px; color: var(--faint); max-width: 78ch; }
+.scene-fallback { font-size: 13.5px; color: var(--muted); }
+.js .scene-fallback { display: none; }
+.bed { fill: none; stroke: var(--accent-soft); stroke-width: 1.2; }
+.bed.taken { fill: var(--accent); stroke: var(--accent); }
+.bed.ghost { fill: var(--accent-wash); stroke: var(--accent-soft); }
+
+/* ---- section rail ---- */
+nav.rail { position: fixed; left: 26px; top: 50%; transform: translateY(-50%); z-index: 30; display: none; }
+nav.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 15px; }
+nav.rail a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--faint); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+nav.rail i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--accent-soft); flex: 0 0 auto; }
+nav.rail span { opacity: 0; transition: opacity 220ms linear; white-space: nowrap; }
+nav.rail a:hover span, nav.rail a:focus-visible span { opacity: 1; }
+nav.rail a[aria-current="true"] i { background: var(--accent); border-color: var(--accent); }
+nav.rail a[aria-current="true"] { color: var(--ink); }
+nav.rail a[aria-current="true"] span { opacity: 1; }
+@media (min-width: 1320px) { nav.rail { display: block; } }
+
+/* ---- sections ---- */
+.sect { padding: clamp(34px, 5vw, 58px) 0; border-top: 1px solid var(--rule); display: grid; gap: 10px 40px; grid-template-columns: 1fr; }
+.sect > * { min-width: 0; }
+.scroller { overflow-x: auto; }
+.scroller table.bars { min-width: 560px; }
+.sect:first-of-type { border-top-width: 2px; border-top-color: var(--ink); }
+.sect-head { display: flex; align-items: baseline; gap: 14px; }
+.sect-head .n { font-family: var(--serif); font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
+.sect h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); max-width: 26ch; }
+.prose { max-width: 68ch; display: grid; gap: 17px; }
+.prose p { color: var(--body); }
+.prose p.first { font-size: 1.08em; color: var(--ink); }
+.pull { font-family: var(--serif); font-size: clamp(1.15rem, 2.6vw, 1.55rem); line-height: 1.42; color: var(--ink); border-left: 2px solid var(--accent); padding-left: 20px; max-width: 44ch; }
+@media (min-width: 900px) {
+  .sect { grid-template-columns: 10.5rem minmax(0, 1fr); }
+  .sect-head { flex-direction: column; gap: 9px; align-items: flex-start; }
+  .sect h2 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+  .sect > * { grid-column: 2; }
+  .sect > .sect-head { grid-column: 1; grid-row: 1; }
+}
+
+/* ---- figures ---- */
+figure { margin: 26px 0 0; display: grid; gap: 12px; }
+figure svg { width: 100%; height: auto; display: block; overflow: visible; }
+figcaption { font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 72ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.fig-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+table.bars { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table.bars caption { text-align: left; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); padding-bottom: 10px; }
+table.bars th, table.bars td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; }
+table.bars thead th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 500; border-bottom: 1px solid var(--ink); }
+table.bars td.e { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.bars td.win { color: var(--accent); font-weight: 600; }
+table.bars tr.ruled td { border-bottom: 1px solid var(--ink); }
+table.bars td.lose { color: var(--warn-ink); font-weight: 600; }
+
+.plate { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 24px 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 22px 46px; align-items: flex-start; }
+.plate .big { font-family: var(--serif); font-size: clamp(3rem, 9vw, 4.6rem); font-weight: 700; line-height: 0.92; letter-spacing: -0.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.plate .big small { display: block; font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin-top: 12px; }
+.plate .reading { flex: 1 1 320px; min-width: 0; font-family: var(--serif); font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1.46; }
+.plate dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 8px 18px; font-size: 12.5px; color: var(--muted); }
+.plate dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---- the ledger of mistakes ---- */
+.ledger { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 0; }
+.ledger > li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 4px 14px; padding: 20px 0; border-top: 1px solid var(--rule-soft); }
+.ledger > li:first-child { border-top: 1px solid var(--ink); }
+.ledger .mark { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--accent-soft); line-height: 1; padding-top: 2px; }
+.ledger h3 { font-size: 1.08rem; }
+.ledger p { grid-column: 2; font-size: 14px; color: var(--body); line-height: 1.62; max-width: 62ch; }
+.ledger .caught { grid-column: 2; font-size: 12.5px; color: var(--faint); }
+.ledger .caught b { color: var(--accent); font-weight: 600; }
+@media (min-width: 1040px) {
+  .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 42px; }
+  .ledger > li:nth-child(2) { border-top: 1px solid var(--ink); }
+}
+
+/* ---- limits and commands ---- */
+.limits { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 1px; background: var(--rule-soft); }
+.limits li { background: var(--paper); padding: 15px 0 15px 0; display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px 28px; font-size: 14px; }
+.limits b { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; }
+.limits span { color: var(--body); line-height: 1.6; }
+@media (max-width: 640px) { .limits li { grid-template-columns: 1fr; } }
+.runit { margin: 24px 0 0; display: grid; gap: 14px; }
+.runit pre { margin: 0; padding: 16px 18px; background: #F3F0E9; border: 1px solid var(--rule); border-radius: 3px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: #2A333B; }
+.cta { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); border-radius: 2px; text-decoration: none; font-size: 14px; font-weight: 500; }
+.cta.ghost { background: transparent; color: var(--accent); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px); padding: 26px 0 clamp(40px, 7vw, 80px); display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; font-size: 12.5px; color: var(--faint); }
+
+.js .rise { opacity: 0; transform: translateY(8px); transition: opacity 420ms linear, transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+.js .rise.seen { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .rise, .scene-cap { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .js .rise { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.className = "js";</script>
+
+<div id="progress" role="presentation"></div>
+
+<nav class="rail" aria-label="Sections">
+  <ol>
+    <li><a href="#s1"><i></i><span>The decision</span></a></li>
+    <li><a href="#s2"><i></i><span>The data</span></a></li>
+    <li><a href="#s3"><i></i><span>The boundary</span></a></li>
+    <li><a href="#s4"><i></i><span>The model</span></a></li>
+    <li><a href="#s5"><i></i><span>What it is worth</span></a></li>
+    <li><a href="#s6"><i></i><span>Where it earns its place</span></a></li>
+    <li><a href="#s7"><i></i><span>What it cannot do</span></a></li>
+    <li><a href="#s8"><i></i><span>Where I was wrong</span></a></li>
+    <li><a href="#s9"><i></i><span>Try it</span></a></li>
+  </ol>
+</nav>
+
+<div class="wrap">
+
+  <header class="mast" id="overview">
+    <p class="eyebrow">Project 05 &middot; Bedline &middot; Critical-care operations</p>
+    <h1>What is an estimate worth to a bed count?</h1>
+    <p class="standfirst">A model that predicts how much longer an ICU patient will stay beats a one-line rule by two hours. Put it inside a capacity simulation and that is worth half a bed. The uncertainty around it is worth six and a half.</p>
+    <p class="byline">
+      <span>eICU-CRD demo &middot; 1,595 stays &middot; 1,311 patients &middot; 186 hospitals</span>
+      <span>Predicting at hour 24, from nothing later</span>
+      <span>Four milestones, 15&ndash;17 December 2026</span>
+    </p>
+  </header>
+
+  <section class="scene" aria-label="One unit, filled two ways">
+    <div class="scene-box">
+      <svg id="sceneSvg" viewBox="0 0 760 196" role="img"
+           aria-label="Twenty-eight beds in a row. The point estimates fill 13.81 of them; the same arrivals with the measured spread fill 19.88.">
+        <g id="bedsRow"></g>
+        <g font-family="Inter, sans-serif" font-size="11.5" fill="#69737C">
+          <text x="0" y="186">One year, 8 arrivals a day, beds never capped &middot; each shape is one bed</text>
+        </g>
+      </svg>
+    </div>
+    <div class="scene-strip">
+      <p class="scene-cap" id="cap0">A stay-length model gives every patient one number. Feed those numbers to a unit and it fills <b>13.81</b> beds.</p>
+      <p class="scene-cap" id="cap1">Keep the model, add back the errors it actually makes, and the same arrivals fill <b>20.36</b>.</p>
+      <p class="scene-cap" id="cap2">Six beds were in the uncertainty, not in the prediction. That gap is what this project is about.</p>
+      <p class="scene-fallback">Twenty-eight beds. Point estimates alone fill 13.81 of them; the same model with its measured error fills 20.36. The figure needs JavaScript; every figure stated in the text below does not.</p>
+    </div>
+    <p class="scene-note">Both numbers are mean occupancy over 365 recorded days, averaged across 200 simulated years, read from <code>reports/simulation-audit.json</code>. Scroll to let it run; it is reversible and settles on its own.</p>
+  </section>
+
+  <section class="sect" id="s1" aria-labelledby="h1x">
+    <div class="sect-head rise"><span class="n">01</span><h2 id="h1x">The decision</h2></div>
+    <div class="prose">
+      <p class="first">Someone has to say how many critical-care beds to staff tomorrow, and the honest version of that question is not <em>how long will this patient stay</em>. It is <em>how many of these beds will still be occupied</em>. The two are related by a simulation, and almost everything interesting happens in the gap between them.</p>
+      <p>Bedline takes a patient who has already been in the unit for a day and asks how much longer they have. A day in is a deliberate choice: it is late enough that the first round of labs and a full day of monitoring exist, and early enough that the answer is still worth something to whoever is planning tomorrow. Everything the model may look at is capped at minute <strong>1,440</strong>, and the second half of this project spends that estimate on the only question it was built for.</p>
+      <p>The portfolio this belongs to has a habit: every project is asked to show where it loses. Bedline's version is unusually blunt, because the losing is the finding.</p>
+    </div>
+    <p class="pull rise">The model is not the expensive part of a bed count. The uncertainty is.</p>
+  </section>
+
+  <section class="sect" id="s2" aria-labelledby="h2x">
+    <div class="sect-head rise"><span class="n">02</span><h2 id="h2x">The data, and its cost</h2></div>
+    <div class="prose">
+      <p class="first">The eICU Collaborative Research Database has around two hundred thousand unit stays and needs credentialed access: a human-subjects training certificate and a signed data use agreement, which take days to weeks. Its demo subset is openly licensed under Open Data Commons Open Database License, needs no account, and carries <strong>2,520</strong> unit stays from <strong>186</strong> hospitals.</p>
+      <p>I took the demo, and said so in the first document rather than the last. The cost is precision, not direction: every interval on this page is wider than the full database would give, and the project is sized so that swapping in credentialed data changes one manifest and nothing else. Credentialing was started anyway, on day one, because the only thing worse than a small cohort is a small cohort you cannot grow.</p>
+      <p>Six gates cut 2,520 stays to <strong>1,595</strong>. One gate does nearly all the work, and it is the one the question implies.</p>
+    </div>
+
+    <div class="scroller">
+      <table class="bars">
+        <caption>From source rows to cohort, in the order the gates run</caption>
+        <thead><tr><th>Gate</th><th>Rule</th><th>Remaining</th><th>Removed here</th><th>Fails alone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">G1</th><td>Row present in patient</td><td class="e">2,520</td><td class="e">0</td><td class="e">0</td></tr>
+          <tr><th scope="row">G2</th><td>unitdischargeoffset recorded and greater than 0</td><td class="e">2,508</td><td class="e">12</td><td class="e">12</td></tr>
+          <tr><th scope="row">G3</th><td>Still in the unit at minute 1440</td><td class="e">1,626</td><td class="e">882</td><td class="e">894</td></tr>
+          <tr><th scope="row">G4</th><td>unitdischargestatus recorded</td><td class="e">1,626</td><td class="e">0</td><td class="e">2</td></tr>
+          <tr><th scope="row">G5</th><td>Age recorded</td><td class="e">1,624</td><td class="e">2</td><td class="e">4</td></tr>
+          <tr><th scope="row">G6</th><td>At least one lab result inside [0, 1440]</td><td class="e">1,595</td><td class="e">29</td><td class="e">173</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="rise"><b>Still in the unit at hour 24</b> removes 882 stays, more than half the source. That is not attrition to apologise for: a question asked at hour 24 has no opinion about someone who left at hour 9. The last column is each rule scored on its own, which is how you tell a gate that is doing work from a gate that is riding on the one above it.</figcaption>
+  </section>
+
+  <section class="sect" id="s3" aria-labelledby="h3x">
+    <div class="sect-head rise"><span class="n">03</span><h2 id="h3x">The boundary</h2></div>
+    <div class="prose">
+      <p class="first">A stay-length model is the easiest kind of model to cheat at, because the answer leaves fingerprints all over the record. Discharge planning notes, the last lab drawn, the fact that monitoring thinned out &mdash; any of it will tell you the stay is ending, and a model that reads them scores beautifully and is worth nothing at hour 24, when none of them exist yet.</p>
+      <p>So the boundary came first, as a written contract with error messages, before a single feature was built. Every value a feature may use carries an offset in minutes from unit admission, and must fall inside <strong>[0, 1,440]</strong>. The window held <strong>75,481</strong> lab results and <strong>424,818</strong> vital-sign rows, and the feature table is <strong>73</strong> columns over <strong>1,595</strong> rows.</p>
+      <p>Two consequences are worth stating because both cost something. Readings from before the unit admission exist &mdash; <strong>69,586</strong> of them, reaching back 47.5 days, affecting 1,257 stays &mdash; and no feature uses one. Roughly a third predate the hospital stay entirely, and a window that opens before admission is a window whose contents depend on how long the patient was already in the building. And the folds are grouped by patient, not by stay: 198 patients in this cohort are admitted more than once, one of them 8 times, and a readmission landing in a different fold is the same person being used to predict themselves.</p>
+    </div>
+    <p class="pull rise">The contract is not documentation of the pipeline. The pipeline refuses to run when the contract is broken.</p>
+  </section>
+
+  <section class="sect" id="s4" aria-labelledby="h4x">
+    <div class="sect-head rise"><span class="n">04</span><h2 id="h4x">The model, and where it loses</h2></div>
+    <div class="prose">
+      <p class="first">The thing to beat is one line: predict the cohort's median remaining stay for everybody, every time. It is computed inside each training fold, never across the whole cohort, and it is wrong by <strong>1.92</strong> days on average.</p>
+      <p>A gradient-boosted model over 72 features gets that to <strong>1.84</strong>. That is a gain of <strong>0.08</strong> days &mdash; <strong>1.98</strong> hours, <strong>4.3%</strong> &mdash; and it wins in all 5 folds, with a paired bootstrap interval of 0.0314 to 0.1338 days that excludes zero. It is a real gain, and it is published here with the figure that qualifies it: the model is the closer estimate for <strong>53.5%</strong> of stays. A coin flip plus three points, and two hours.</p>
+      <p>Cut the cohort by how long people actually stayed and the two hours stop being a summary of anything.</p>
+    </div>
+
+    <div class="scroller">
+      <table class="bars">
+        <caption>Mean absolute error in days, by how long the stay really ran</caption>
+        <thead><tr><th>Slice</th><th>Stays</th><th>Median truth</th><th>One-line rule</th><th>Model</th><th></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Shortest quarter</th><td class="e">399</td><td class="e">0.21 d</td><td class="e">0.96</td><td class="e lose">1.15</td><td>model worse</td></tr>
+          <tr><th scope="row">Second quarter</th><td class="e">399</td><td class="e">0.86 d</td><td class="e">0.32</td><td class="e lose">0.75</td><td>model worse</td></tr>
+          <tr><th scope="row">Third quarter</th><td class="e">399</td><td class="e">1.85 d</td><td class="e">0.70</td><td class="e lose">0.77</td><td>model worse</td></tr>
+          <tr><th scope="row">75th to 90th</th><td class="e">239</td><td class="e">3.81 d</td><td class="e">2.72</td><td class="e win">1.97</td><td>model better</td></tr>
+          <tr><th scope="row">Longest tenth</th><td class="e">159</td><td class="e">8.77 d</td><td class="e">10.25</td><td class="e win">8.84</td><td>model better</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="rise">The model is <b>worse than the one-line rule in 3 of the five slices</b>. Cut instead at the point a capacity planner cares about &mdash; a stay running more than 7 further days &mdash; and it is starker. On the 113 stays that run long, 7.1% of the cohort, 12.33 days of error become 10.88. On the other 1,482 the baseline is wrong by 1.13 days and the model by 1.15. <b>The model is slightly worse for 93% of patients and buys its entire headline from the other 7%.</b> An average over a skewed cohort is a sentence about its tail wearing everyone else's clothes.</figcaption>
+
+    <div class="prose" style="margin-top:26px">
+      <p>Two more exams, because a fold is a soft test. Hold out 36 entire hospitals &mdash; 314 stays the model has never seen a neighbour of &mdash; and the gain is 0.107 days, 1.9 against 2.0. And rather than a point, give each patient a range: split conformal promises 80% coverage and delivers <strong>80.6%</strong>, at a median width of 4.57 days. The quantile-regression intervals promised the same 80% and delivered <strong>56.2%</strong>. Both numbers are published; only one method ships.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s5" aria-labelledby="h5x">
+    <div class="sect-head rise"><span class="n">05</span><h2 id="h5x">What it is worth</h2></div>
+    <div class="prose">
+      <p class="first">Here is the question the whole project exists to answer. Take a unit admitting 8 patients a day, run it for a year, 200 times, and count beds. The simulation fits nothing &mdash; it reads the estimates the model already committed to a file and resamples the errors it actually made.</p>
+      <p>Four ways of supplying how long each patient stays. The first is the control: the stays that really happened.</p>
+    </div>
+
+    <div class="scroller">
+      <table class="bars">
+        <caption>Mean beds occupied, by where the stay lengths come from</caption>
+        <thead><tr><th>Stay lengths from</th><th>Mean beds</th><th>vs control</th><th>95th percentile day</th><th>Days over 25 beds</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What really happened</th><td class="e">19.88</td><td class="e">&mdash;</td><td class="e">27</td><td class="e">10.61%</td></tr>
+          <tr><th scope="row">The one-line rule, plus its spread</th><td class="e">19.90</td><td class="e">+0.02</td><td class="e">27</td><td class="e">10.56%</td></tr>
+          <tr><th scope="row">The model, plus its spread</th><td class="e win">20.36</td><td class="e">+0.48</td><td class="e">28</td><td class="e">12.73%</td></tr>
+          <tr class="ruled"><th scope="row">The model, point estimates only</th><td class="e lose">13.81</td><td class="e lose">-6.07</td><td class="e">20</td><td class="e lose">0.22%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="rise">The last row is how a prediction is normally used: one number per patient, fed straight in. It models a unit running <b>6.07 beds lighter</b> than the same arrivals really fill, and it nearly abolishes the crowded days &mdash; 0.22% against 10.61%. A planner reading it would staff a third of a unit short and see almost no risk of overflow.</figcaption>
+
+    <div class="plate">
+      <p class="big num">6.55<small>beds &mdash; cost of dropping the spread</small></p>
+      <div class="reading">
+        <p>Against <strong>0.46</strong> beds for swapping the entire fitted model back to the one-line rule. The uncertainty around the estimate is worth <strong>14 times</strong> the estimate itself.</p>
+      </div>
+      <dl>
+        <dt>Arrival rate, &plusmn;10%</dt><dd>2.07</dd>
+        <dt>Arrival rate, &plusmn;20%</dt><dd>4.07</dd>
+        <dt>Dropping the spread</dt><dd>6.55</dd>
+        <dt>Swapping the model</dt><dd>0.46</dd>
+      </dl>
+    </div>
+    <figcaption class="rise">Read the ranking, not the ranks. The number a user types in when asked how many patients arrive &mdash; a guess, usually &mdash; moves the answer four times further than the choice of model does. Months of modelling sit below a single input field in the order of things that matter. That is worth knowing before building the field.</figcaption>
+
+    <div class="prose" style="margin-top:26px">
+      <p>The arithmetic has one external check, and it passes: Little's law says a unit taking 8 patients a day who stay 2.54 days must hold 20.32 beds, against 20.36 simulated &mdash; 0.18% apart. It checks the arithmetic, never the assumptions.</p>
+      <p>Capping the beds exposes something a unit cannot see about itself. At 22 beds the simulated unit turns away <strong>329</strong> patients a year and records an occupancy of 18.03 beds, while the demand walking through the door is 20.36. The patients a full unit turns away are not in its occupancy statistics, so a unit short of beds reads its own shortage as spare capacity. A unit measuring itself at 18.03 beds looks like it has room.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s6" aria-labelledby="h6x">
+    <div class="sect-head rise"><span class="n">06</span><h2 id="h6x">Where it earns its place</h2></div>
+    <div class="prose">
+      <p class="first">If the model is worth half a bed, why fit one? Because the previous section asked it the wrong question. On the whole cohort you can skip the model entirely and resample real stays &mdash; you have them. The model only starts to matter when the ward is not the cohort.</p>
+      <p>Admit only the quarter of patients the model ranks longest, and ask the same three sources what the unit will hold.</p>
+    </div>
+
+    <div class="scroller">
+      <table class="bars">
+        <caption>Mean beds, when the ward admits a quarter of the cohort rather than all of it</caption>
+        <thead><tr><th>Ward</th><th>Stays</th><th>Actually</th><th>Cohort resampling</th><th>Error</th><th>Model + spread</th><th>Error</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sicker quarter</th><td class="e">398</td><td class="e">33.55</td><td class="e">19.88</td><td class="e lose">-40.8%</td><td class="e">34.58</td><td class="e win">+3.1%</td></tr>
+          <tr><th scope="row">Easier quarter</th><td class="e">398</td><td class="e">10.20</td><td class="e">19.88</td><td class="e lose">+94.9%</td><td class="e">10.04</td><td class="e win">-1.6%</td></tr>
+          <tr><th scope="row">The whole cohort</th><td class="e">1,595</td><td class="e">19.88</td><td class="e">19.88</td><td class="e">0.0%</td><td class="e">20.36</td><td class="e">+2.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption class="rise">On the sicker ward the model-free method is wrong by <b>-40.8%</b> &mdash; it says 19.88 beds where 33.55 are needed, a unit and a half short &mdash; while the model is wrong by <b>+3.1%</b>. On the easier ward it overshoots by 94.9% and the model is within 1.6%. The row for the whole cohort is the one where the model buys nothing, and it is the row most evaluations would stop at.</figcaption>
+
+    <p class="pull rise">A predictor too weak to tell you about a patient can be strong enough to tell you about a ward.</p>
+
+    <div class="prose" style="margin-top:22px">
+      <p>That is the project's actual finding, and it took the simulation to see it. Measured patient by patient, the model gains 1.98 hours and loses to a one-line rule for most of the cohort. Measured as a sorter &mdash; put in front of a ward whose mix is not the cohort's &mdash; it is the difference between a bed count that is right and one that is forty per cent wrong. Both statements come from the same model and the same committed predictions. Only the question changed.</p>
+    </div>
+  </section>
+
+  <section class="sect" id="s7" aria-labelledby="h7x">
+    <div class="sect-head rise"><span class="n">07</span><h2 id="h7x">What this cannot do</h2></div>
+    <div class="prose">
+      <p class="first">One limit matters more than the rest, and it is structural rather than fixable. The demo carries a discharge year and a time of day but no date, so no admission timeline can be rebuilt from it &mdash; which means <strong>there is no real occupancy series anywhere in this project to compare a simulated one against</strong>. Every occupancy figure here is the consequence of assumptions I declared, not a claim checked against a ward that existed.</p>
+      <p>That is why the word <em>forecast</em> never appears over a result, and why a function in the contract refuses any text that uses it over one. Little's law checks the arithmetic; nothing available checks the premises.</p>
+      <p>A second limit is a defect I chose to publish rather than repair. The way service times are drawn puts the median stay <strong>20.2%</strong> above the cohort's. The obvious fix is to centre the error pool on its median &mdash; and doing so makes the median bias <strong>33.7%</strong> and the occupancy answer worse, 22.19 beds against 20.36. Centring is also a quantity computed from the cohort, which is a fitted step, in the one milestone that fits nothing. Neither correction ships; the bias is stated instead.</p>
+    </div>
+
+    <ul class="limits rise">
+      <li><b>No external validation</b><span>The eICU demo carries a discharge year and a time of day but no date, so no admission timeline can be rebuilt and no real occupancy series exists to compare a simulated one against.</span></li>
+      <li><b>A demo-sized cohort</b><span>1,595 stays from 186 hospitals, openly licensed. Every interval on this page is wider than the full eICU database would give, and nothing here has been checked at that scale.</span></li>
+      <li><b>Arrivals are memoryless</b><span>A flat Poisson process by default. The measured arrival hour is 5.1 times busier at 21:00 than at 12:00, and using it moves mean occupancy by 0.25 beds &mdash; implemented, off by default, and documented as not mattering.</span></li>
+      <li><b>A biased sampler, stated not fixed</b><span>Mean +2.6%, median +20.2%, 95th percentile -4.0% against the cohort's own distribution.</span></li>
+      <li><b>Patient-level and unit-level kept apart</b><span>The 80.6% interval is a statement about one patient. The bed counts are statements about a simulated unit. No figure on this page mixes them, and the two were evaluated by different code reading different files.</span></li>
+      <li><b>Not a clinical tool</b><span>Nothing here informs a treatment decision, a triage order or an individual discharge. It is a capacity-planning exercise on a public research dataset.</span></li>
+    </ul>
+  </section>
+
+  <section class="sect" id="s8" aria-labelledby="h8x">
+    <div class="sect-head rise"><span class="n">08</span><h2 id="h8x">Where I was wrong</h2></div>
+    <div class="prose">
+      <p class="first">Seven, and the list is not trimmed. Every one of them is a figure that was published and later corrected, and every correction is carried in the audit reports themselves rather than quietly overwritten &mdash; <code>superseded_figures</code> in each one, twelve entries across three milestones.</p>
+      <p>The pattern is worth more than the individual entries. Five of the seven are the same mistake: a number measured by a quick probe while a plan was being written, then published as though the committed pipeline had produced it. The probe and the pipeline agreed on the method and disagreed on a detail, and the detail moved the figure.</p>
+    </div>
+    <ol class="ledger rise">
+      <li>
+        <span class="mark">1</span>
+        <h3>A missing value that passed a test for missing values</h3>
+        <p>M2 reported <strong>778</strong> stays with no blank anywhere in their row. The real figure is <strong>777</strong>. DuckDB's <code>REGR_SLOPE</code> returns a float NaN, not NULL, when every reading of a signal carries the same offset &mdash; so for five stays the slope was undefined and the <code>IS NULL</code> count that was meant to find exactly this could not see it. The SQL now writes both the one-reading case and the one-offset case as NULL.</p>
+        <p class="caught">A guard that cannot see the thing it guards against is worse than no guard, because it answers the question. <b>Caught in M3, by a later step counting the same column and getting a different number.</b></p>
+      </li>
+      <li>
+        <span class="mark">2</span>
+        <h3>Hourly figures computed over a set the cohort is not</h3>
+        <p>The measurement-rate figures were computed over the wider set of stays that reach hour 24, not the 1,595 that survive every gate. Busiest-hour results moved 7,746 &rarr; 7,745, the first-six-hours share 32.4% &rarr; 32.3%, and the median results per stay 38 &rarr; 39 &mdash; the last one upward, which is the direction that tells you it was a different population rather than a rounding slip.</p>
+        <p class="caught">Two sets one gate apart look identical until you tabulate both. <b>Caught by recomputing the audit from the committed cohort rather than the probe's.</b></p>
+      </li>
+      <li>
+        <span class="mark">3</span>
+        <h3>Seven files downloaded, five actually verified</h3>
+        <p>The snapshot report claimed <strong>7</strong> tables verified against PhysioNet. The pipeline fetches and verifies <strong>5</strong>. Seven files had been downloaded while comparing two candidate datasets, and the count of what I had on disk was published as the count of what the pipeline checks.</p>
+        <p class="caught">A figure describing my afternoon, printed as a figure describing the software. <b>Caught by reading the manifest against the report.</b></p>
+      </li>
+      <li>
+        <span class="mark">4</span>
+        <h3>A convention the project declared, and its own probe ignored</h3>
+        <p>M1 declared nearest-rank percentiles, in the contract, with a named function. The probe that produced Plan 03's slice table used <code>numpy.percentile</code>, which interpolates between neighbouring values. The quartile cuts landed at 2.8174 and 5.7035 days instead of a hair below, three stays moved between neighbouring slices, and seven published errors and median truths moved with them. No verdict changed, which is the only reason it is a footnote rather than a retraction.</p>
+        <p class="caught">Declaring a convention does not apply it; the second-largest cluster of corrections in this project is code that did not read its own contract. <b>Caught by a check the project had already committed to running.</b></p>
+      </li>
+      <li>
+        <span class="mark">5</span>
+        <h3>One shuffle wearing five hats</h3>
+        <p>Split conformal needs a calibration set drawn from inside each training fold. The probe used a single seed for all 5 folds, which shuffles the patients into the same order every time and makes very nearly the same people the calibration set in every fold &mdash; one draw reported as five independent measurements. The committed code moves the seed with the fold. Coverage went 80.2% &rarr; <strong>80.6%</strong> and tail coverage 14.2% &rarr; <strong>13.3%</strong>.</p>
+        <p class="caught">Both readings keep the promise. Only one of them measured it five times. <b>Caught by reading the code against the claim it was supporting.</b></p>
+      </li>
+      <li>
+        <span class="mark">6</span>
+        <h3>Two constants measured with definitions too noisy to decide anything</h3>
+        <p>Plan 04 proposed discarding a warm-up period and a minimum number of runs, and quoted a probe: settled by <strong>day 17</strong>, <strong>43 runs</strong> for a tenth of a bed. Both were artefacts. "First day the trace touches 2% of its settled value" moves by eighty days between seed blocks, and at the run count being used the trace's own noise was larger than the 2% it was being tested against. Redefined as the first day from which it <em>stays</em> within 2%, measured over 1,200 runs with trace noise of 0.24%, the answer is day <strong>34</strong>; measured over 2,000 runs rather than 400, the run count is <strong>51</strong>.</p>
+        <p class="caught">The contract now declares 35 days and 55 runs &mdash; deliberately above the measured range &mdash; and a test fails if a future measurement rises past them. A constant that decides whether a result is admissible should not itself be a draw. <b>Caught by measuring the same quantity twice and getting different answers.</b></p>
+      </li>
+      <li>
+        <span class="mark">7</span>
+        <h3>A correction log never written to the report it corrects</h3>
+        <p>Every milestone keeps a list of superseded figures so a correction stays on the record. In M3 that list was filled in the code and the audit report was not rebuilt afterwards, so the committed <code>model-audit.json</code> shipped with an empty list while the module beside it held three corrections. Every other figure in the file reproduced exactly; the only thing missing was the record of what had already been wrong.</p>
+        <p class="caught">Found while writing this page, which is the latest any of these were found. A test now compares the committed report's list with the code's and fails when they disagree. <b>Caught by writing the case study.</b></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sect" id="s9" aria-labelledby="h9x">
+    <div class="sect-head rise"><span class="n">09</span><h2 id="h9x">Try it</h2></div>
+    <div class="prose">
+      <p class="first">Five commands rebuild everything on this page from the public dataset. Nothing is committed that they cannot reproduce, except the two files a reader needs in order to check the rest without refitting: the folds, and the 1,595 rows of truth, prediction and interval the simulation reads.</p>
+    </div>
+    <div class="runit">
+      <pre><code>uv run bedline snapshot     # fetch five tables, verify against the committed manifest
+uv run bedline audit        # the cohort: gates, labels, the median rule
+uv run bedline features     # the hour-24 window, the feature table, the folds
+uv run bedline model        # fit inside the folds, write reports/model-audit.json
+uv run bedline simulate     # run the declared scenarios, write the simulation audit</code></pre>
+      <p class="scene-note">The whole scenario audit &mdash; fifteen named scenarios &mdash; takes 5.9 seconds. Fitting takes considerably longer.</p>
+    </div>
+    <div class="ctas">
+      <a class="cta" href="plans/plan-04-simulate-capacity.html">Read the simulation plan</a>
+      <a class="cta ghost" href="prediction-contract.md">The prediction contract</a>
+      <a class="cta ghost" href="data-source.md">Why the demo dataset</a>
+    </div>
+  </section>
+
+  <footer class="end">
+    <span>Bedline &middot; four milestones and this case study &middot; 17 December 2026</span>
+    <span>eICU-CRD demo v2.0 via PhysioNet, under Open Data Commons Open Database License &middot; snapshot eicu-crd-demo-2.0</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduced = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+
+  /* ---- how far through the read you are ---------------------------------- */
+
+  var bar = document.getElementById("progress");
+  var links = [].slice.call(document.querySelectorAll("nav.rail a"));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+
+  function readingProgress() {
+    var span = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (span > 0 ? Math.min(1, window.scrollY / span) * 100 : 0) + "%";
+    var mark = window.innerHeight * 0.42, current = -1;
+    for (var i = 0; i < sections.length; i += 1) {
+      if (sections[i] && sections[i].getBoundingClientRect().top <= mark) current = i;
+    }
+    links.forEach(function (a, i) { a.setAttribute("aria-current", i === current ? "true" : "false"); });
+  }
+
+  /* ---- section openers arrive; measurements do not ----------------------- */
+
+  var rising = [].slice.call(document.querySelectorAll(".rise"));
+  if (reduced || !("IntersectionObserver" in window)) {
+    rising.forEach(function (node) { node.classList.add("seen"); });
+  } else {
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("seen");
+          watcher.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    rising.forEach(function (node) { watcher.observe(node); });
+  }
+
+  /* ---- the opening scene: one unit, filled two ways ----------------------
+     Twenty-eight beds. The scroll position moves a single quantity -- how
+     many are taken -- between the two measured answers. Nothing here is
+     computed: both totals are read from the audit and printed into the
+     captions, and this script only interpolates between them. */
+
+  var BEDS = 28;
+  var POINT = 13.8095;
+  var SPREAD = 20.3562;
+  var row = document.getElementById("bedsRow");
+  var scene = document.querySelector(".scene");
+  var caps = [0, 1, 2].map(function (i) { return document.getElementById("cap" + i); });
+  var shapes = [];
+
+  if (row) {
+    for (var b = 0; b < BEDS; b += 1) {
+      var x = (b % 14) * 54 + 1;
+      var y = b < 14 ? 16 : 92;
+      var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      var bed = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      bed.setAttribute("x", x); bed.setAttribute("y", y);
+      bed.setAttribute("width", 44); bed.setAttribute("height", 54);
+      bed.setAttribute("rx", 3);
+      bed.setAttribute("class", "bed");
+      g.appendChild(bed); row.appendChild(g);
+      shapes.push(bed);
+    }
+  }
+
+  function paint(taken) {
+    for (var i = 0; i < shapes.length; i += 1) {
+      var full = i + 1 <= Math.floor(taken);
+      var part = !full && i < taken;
+      shapes[i].setAttribute("class", "bed" + (full ? " taken" : part ? " ghost" : ""));
+    }
+  }
+
+  function sceneProgress() {
+    if (!scene) return 0;
+    var box = scene.getBoundingClientRect();
+    var travel = Math.max(240, window.innerHeight * 0.75);
+    var gone = -box.top + window.innerHeight * 0.3;
+    return Math.max(0, Math.min(1, gone / travel));
+  }
+
+  function runScene() {
+    var t = reduced ? 1 : sceneProgress();
+    paint(POINT + (SPREAD - POINT) * t);
+    var which = t < 0.33 ? 0 : t < 0.72 ? 1 : 2;
+    caps.forEach(function (cap, i) {
+      if (cap) cap.classList.toggle("on", i === which);
+    });
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      readingProgress();
+      runScene();
+      ticking = false;
+    });
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
