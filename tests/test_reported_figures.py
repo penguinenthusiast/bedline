@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from pathlib import Path
 from typing import Any
 
 from bedline import audit
@@ -30,6 +31,13 @@ from bedline import audit
 REPO_ROOT = audit.REPO_ROOT
 README = REPO_ROOT / "README.md"
 PLANS_DIR = REPO_ROOT / "docs" / "plans"
+
+#: Plans whose figures are measurements taken while the plan was being written,
+#: not results a committed report reproduces. A plan may sit here only while it
+#: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
+#: pills agree, so a plan cannot be marked built while its figures go unchecked,
+#: and cannot be quietly exempted while claiming to be finished.
+PENDING_PLANS = {"plan-02-feature-table.html"}
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
@@ -70,6 +78,21 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("first_day_density.median_results_per_stay", "{:,}", ("plan",)),
     ("first_day_density.median_distinct_names_per_stay", "{:,}", ("plan",)),
 )
+
+
+def plans() -> list[Path]:
+    return sorted(PLANS_DIR.glob("plan-*.html"))
+
+
+def pills_in(html: str) -> list[str]:
+    return [
+        match.strip()
+        for match in re.findall(r'<span class="pill (?:wait|approved)[^"]*">([^<]+)</span>', html)
+    ]
+
+
+def claims_built(html: str) -> bool:
+    return any("built" in pill.lower() for pill in pills_in(html))
 
 
 def strip_markup(html: str) -> str:
@@ -125,7 +148,9 @@ class PublishedFiguresAppearInProse(unittest.TestCase):
     def setUpClass(cls):
         cls.report = audit.load_report()
         cls.documents = {"readme": README.read_text(encoding="utf-8")}
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
+        for plan in plans():
+            if plan.name in PENDING_PLANS:
+                continue
             cls.documents[f"plan:{plan.name}"] = strip_markup(plan.read_text(encoding="utf-8"))
 
     def _plans(self) -> dict[str, str]:
@@ -166,7 +191,9 @@ class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
         )
 
     def test_every_plan(self):
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
+        for plan in plans():
+            if plan.name in PENDING_PLANS:
+                continue
             text = strip_markup(plan.read_text(encoding="utf-8"))
             unknown = sorted(self._grouped_numbers(text) - self.known)
             self.assertEqual(
@@ -178,30 +205,22 @@ class StatusPillsAreHonest(unittest.TestCase):
     """The defect found across this portfolio in December: a plan page still
     reading 'Awaiting your approval' for work that shipped."""
 
-    def _pills(self, html: str) -> list[str]:
-        return [
-            match.strip()
-            for match in re.findall(
-                r'<span class="pill (?:wait|approved)[^"]*">([^<]+)</span>', html
-            )
-        ]
-
     def test_every_plan_has_two_pills_that_agree(self):
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
-            pills = self._pills(plan.read_text(encoding="utf-8"))
+        for plan in plans():
+            pills = pills_in(plan.read_text(encoding="utf-8"))
             self.assertEqual(len(pills), 2, f"{plan.name} should carry exactly two status pills")
             self.assertEqual(
                 pills[0], pills[1], f"{plan.name}: the contents pill and the header pill differ"
             )
 
     def test_every_pill_uses_the_declared_vocabulary(self):
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
-            for pill in self._pills(plan.read_text(encoding="utf-8")):
+        for plan in plans():
+            for pill in pills_in(plan.read_text(encoding="utf-8")):
                 self.assertIn(pill, PILL_VOCABULARY, f"{plan.name}: unexpected pill {pill!r}")
 
     def test_a_pill_claiming_built_needs_the_audit_to_exist(self):
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
-            for pill in self._pills(plan.read_text(encoding="utf-8")):
+        for plan in plans():
+            for pill in pills_in(plan.read_text(encoding="utf-8")):
                 if "built" in pill.lower():
                     self.assertTrue(
                         audit.REPORT_PATH.exists(),
@@ -209,12 +228,46 @@ class StatusPillsAreHonest(unittest.TestCase):
                     )
 
     def test_the_header_and_footer_revisions_agree(self):
-        for plan in sorted(PLANS_DIR.glob("plan-*.html")):
+        for plan in plans():
             text = plan.read_text(encoding="utf-8")
             revisions = {int(number) for number in re.findall(r"[Rr]evision (\d+)", text)}
             self.assertEqual(
                 len(revisions), 1, f"{plan.name} states more than one revision: {revisions}"
             )
+
+
+class PendingPlansAreDeclared(unittest.TestCase):
+    """Exempting a plan from the figure check has to be a deliberate act.
+
+    A plan is exempt only while it is unbuilt. The moment its pill says it is
+    built, its figures have to be reproducible from a committed report -- so
+    the exemption cannot outlive the work the way a stale status pill did
+    across this portfolio in December.
+    """
+
+    def test_a_pending_plan_is_not_claiming_to_be_built(self):
+        for plan in plans():
+            if plan.name in PENDING_PLANS:
+                self.assertFalse(
+                    claims_built(plan.read_text(encoding="utf-8")),
+                    f"{plan.name} says it is built but is still exempt from the "
+                    "figure check; remove it from PENDING_PLANS",
+                )
+
+    def test_a_built_plan_is_not_exempt(self):
+        for plan in plans():
+            if claims_built(plan.read_text(encoding="utf-8")):
+                self.assertNotIn(plan.name, PENDING_PLANS, f"{plan.name}")
+
+    def test_every_pending_plan_exists(self):
+        names = {plan.name for plan in plans()}
+        self.assertEqual(
+            PENDING_PLANS - names, set(), "PENDING_PLANS names a plan that is not there"
+        )
+
+    def test_at_least_one_plan_is_actually_checked(self):
+        checked = [p.name for p in plans() if p.name not in PENDING_PLANS]
+        self.assertTrue(checked, "every plan is exempt; the figure check is doing nothing")
 
 
 if __name__ == "__main__":
