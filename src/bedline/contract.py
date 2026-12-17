@@ -13,7 +13,7 @@ tests/test_gates.py asserts it.
 from __future__ import annotations
 
 import datetime as _dt
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
@@ -287,6 +287,107 @@ BOOTSTRAP_SEED = 23
 
 
 # ---------------------------------------------------------------------------
+# M4: the occupancy simulation. Nothing here is fitted. Every constant below
+# is either a measurement taken before Plan 04 was written, or an assumption
+# the plan names as an assumption. The measured ones carry their figure.
+# ---------------------------------------------------------------------------
+
+#: D2. Where a simulated patient's length of stay comes from. All four are
+#: measured and published; only three may be run. The fourth is named here
+#: precisely so it can be refused by name rather than forgotten.
+SERVICE_TIME_SOURCES: tuple[str, ...] = (
+    "measured",
+    "baseline_spread",
+    "model_spread",
+    "model_point",
+)
+
+#: D2. The source the headline scenario uses: M3's estimate plus an error
+#: drawn independently from M3's measured residual pool.
+HEADLINE_SERVICE_TIMES = "model_spread"
+
+#: D2 / leak rung 3. The one source with no spread attached. Measured at
+#: 13.81 beds against the cohort's own 19.88 under the same arrivals -- a
+#: third of the unit -- which is why it is a refusal and not a warning.
+SPREADLESS_SERVICE_TIMES = "model_point"
+
+#: D2. Which patients a simulated ward admits. The quarters are ranked by
+#: M3's estimate, which is the only thing M3 is good enough at to be worth
+#: using here: on the whole cohort the model buys nothing, and on a ward
+#: whose mix is not the cohort's it is the difference between 20 beds and 33.
+PATIENT_MIXES: tuple[str, ...] = ("whole_cohort", "sicker_quarter", "easier_quarter")
+
+#: The share of the cohort a "quarter" mix admits.
+MIX_SHARE = 0.25
+
+#: D4. When in the day patients arrive. "flat" is a homogeneous Poisson
+#: process; "measured" uses the cohort's own admission hours, which swing
+#: 5.1-fold across the day and change mean occupancy by about a quarter of a
+#: bed. Implemented, off by default, and documented as not mattering.
+HOUR_PROFILES: tuple[str, ...] = ("flat", "measured")
+HOURS_PER_DAY = 24
+
+#: D6. Measured: averaged over 1,200 runs, an initially empty unit comes
+#: within 2% of its settled occupancy and stays there somewhere between day
+#: 25 and day 34, depending on the seed block. Declared at 35, ABOVE that
+#: range rather than inside it, because a scenario may not record from before
+#: this day and the cost of being generous is a tenth of a second.
+#:
+#: Measured as "from which day does it stay within 2%", not "which day does
+#: it first touch 2%": a trace climbing through its own settled level crosses
+#: it early by luck, and that figure moves by eighty days between blocks.
+#: assert_warm_up_is_enough is what makes the number bite, and
+#: tests/test_occupancy.py checks the audit's measurement is still under it.
+SETTLING_DAYS = 35
+
+#: D6. What the named scenarios use. Nearly twice the declared settling time,
+#: because discarding too much costs a tenth of a second and discarding too
+#: little produces a number that is quietly optimistic.
+DEFAULT_WARM_UP_DAYS = 60
+DEFAULT_RECORDED_DAYS = 365
+
+#: D6. Measured over 2,000 runs: one run's mean occupancy has a standard
+#: deviation of about 0.70 beds, so 48 to 52 runs are where the standard
+#: error of the mean falls below a tenth of a bed. Declared at 55, above that
+#: range. Below it a scenario is a draw rather than an answer.
+#:
+#: Measured over 400 runs instead, the same figure wanders between 44 and 59,
+#: which is why the audit spends 2,000 on it: a constant that decides whether
+#: a result is admissible should not itself be a draw.
+MIN_RUNS = 55
+DEFAULT_RUNS = 200
+
+#: Each run of a scenario is seeded with the scenario's own seed plus the run
+#: index, so a scenario is reproducible as a whole and no two runs inside it
+#: share a shuffle.
+SIMULATION_SEED = 1000
+
+#: D1. One arrival into the simulation is a patient crossing the prediction
+#: minute, not a patient admitted to the unit. The service time is then
+#: exactly the label M1 defined, and the boundary never re-enters the
+#: simulation through the back door.
+ARRIVAL_MEANS = "a patient crossing minute 1440, not a unit admission"
+
+#: D5. A patient a full unit cannot admit is refused and counted, never
+#: queued. An ICU at capacity diverts; it does not hold a waiting room, and a
+#: queue would invent a mechanism the demo says nothing about.
+FULL_UNIT_POLICY = "refuse and count"
+
+#: D7. Why no scenario is ever compared against a real occupancy series: the
+#: demo records a discharge year and a time of day, never a date.
+NO_VALIDATION_REASON = (
+    "the eICU demo carries a discharge year and a time of day but no date, so no "
+    "admission timeline can be rebuilt and no real occupancy series exists to "
+    "compare a simulated one against"
+)
+
+#: Words a simulation report may not use about itself (D7). The permitted
+#: output has been fixed in CONTRACT since M1; this is the list that makes it
+#: enforceable on prose rather than only on intent.
+FORECAST_WORDS: tuple[str, ...] = ("forecast", "will occupy", "prediction of occupancy")
+
+
+# ---------------------------------------------------------------------------
 # Errors. Each one names a rung of the boundary ladder in Plan 01.
 # ---------------------------------------------------------------------------
 
@@ -317,6 +418,10 @@ class ProtocolError(ContractError):
 
 class FeatureError(ContractError):
     """The feature table is not the shape the contract says it is."""
+
+
+class ScenarioError(ContractError):
+    """A simulated scenario is incomplete, unstated, or not one we may run."""
 
 
 # ---------------------------------------------------------------------------
@@ -659,3 +764,129 @@ def assert_slices_partition(counts: Iterable[int], *, expected_stays: int, cut: 
 
 def utc_now_iso() -> str:
     return _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()
+
+
+# ---------------------------------------------------------------------------
+# M4's refusals. None of them guards against a leak, because M4 fits nothing
+# and cannot leak. Each one guards against a number that is internally
+# correct and externally meaningless -- Plan 04's four ways to mislead.
+# ---------------------------------------------------------------------------
+
+
+#: The assumptions a scenario must state for itself. None of them has a
+#: silent default: a bed count nobody chose is still a claim about a ward.
+REQUIRED_ASSUMPTIONS: tuple[str, ...] = (
+    "arrivals_per_day",
+    "beds",
+    "patient_mix",
+    "service_times",
+    "seed",
+    "runs",
+)
+
+
+def assert_scenario_is_complete(stated: Iterable[str]) -> None:
+    """Rung 1: a result detached from its assumptions is half a finding."""
+    missing = [name for name in REQUIRED_ASSUMPTIONS if name not in set(stated)]
+    if missing:
+        raise ScenarioError(
+            f"scenario leaves {', '.join(missing)} unstated; every one of "
+            f"{len(REQUIRED_ASSUMPTIONS)} assumptions is named by the scenario that uses it, "
+            "because a figure without them is a claim about a hospital"
+        )
+
+
+def assert_service_times_carry_spread(source: str) -> None:
+    """Rung 3: the point estimate smuggled back in.
+
+    The most damaging thing a later reader can do with this code is pass M3's
+    estimates straight in as service times. It runs, it is faster, it looks
+    tidier, and it under-counts a 20-bed unit by six beds. Refused by name.
+    """
+    if source not in SERVICE_TIME_SOURCES:
+        raise ScenarioError(
+            f"service_times {source!r} is not one of the {len(SERVICE_TIME_SOURCES)} "
+            "the contract declares; a new source is an addition to that list"
+        )
+    if source == SPREADLESS_SERVICE_TIMES:
+        raise ScenarioError(
+            f"service_times {source!r} has no spread attached; measured at 13.81 beds "
+            "against the cohort's 19.88 under the same arrivals. Use "
+            f"{HEADLINE_SERVICE_TIMES!r}, or publish both side by side"
+        )
+
+
+def assert_runs_are_enough(runs: int) -> None:
+    """Rung 2, the first half: one run is a draw, not an answer."""
+    if runs < MIN_RUNS:
+        raise ScenarioError(
+            f"runs is {runs}; a scenario needs at least {MIN_RUNS} for the standard error "
+            "of mean occupancy to fall below a tenth of a bed (one run's spread is 0.70)"
+        )
+
+
+def assert_warm_up_is_enough(warm_up_days: int) -> None:
+    """An initially empty unit reported as if it were a steady one."""
+    if warm_up_days < SETTLING_DAYS:
+        raise ScenarioError(
+            f"warm_up_days is {warm_up_days}; occupancy has not settled by then "
+            f"(measured: within 2% from day {SETTLING_DAYS} onwards), so the figure would be "
+            "the consequence of starting empty"
+        )
+
+
+def assert_figure_names_its_scenario(figure: Mapping[str, object]) -> None:
+    """Rung 1 again, at the point the number is written down."""
+    if "scenario" not in figure:
+        raise ScenarioError(
+            "occupancy figure written without a scenario; every number in this report "
+            "names the assumptions it came from"
+        )
+
+
+def assert_interval_carries_its_sensitivity(figure: Mapping[str, object]) -> None:
+    """Rung 2: repetitions mistaken for confidence.
+
+    Two hundred runs give a tight interval, and the tightness is real -- about
+    the draws. The arrival assumption is twenty times larger, so the two are
+    published together or not at all.
+    """
+    if "standard_error_beds" in figure and "arrival_sensitivity_beds" not in figure:
+        raise ScenarioError(
+            "interval reported without the sensitivity beside it; Monte Carlo spread is "
+            "a fact about the draws, and the arrival assumption is worth twenty times more"
+        )
+
+
+def assert_not_a_forecast(text: str) -> None:
+    """Rung 4: the word itself, which is likelier in a slide than in code."""
+    lowered = text.lower()
+    for word in FORECAST_WORDS:
+        if word in lowered:
+            raise ProtocolError(
+                f"this report describes itself with {word!r}; the permitted output is "
+                f"{CONTRACT.permitted_output!r}"
+            )
+
+
+def assert_hour_profile_is_measured(profile: Sequence[float] | None, *, name: str) -> None:
+    """D4: the profile is read from the cohort or it is not used at all."""
+    if name not in HOUR_PROFILES:
+        raise ScenarioError(f"hour_profile {name!r} is not one of {HOUR_PROFILES}")
+    if name == "flat":
+        return
+    if profile is None or len(profile) != HOURS_PER_DAY:
+        raise ScenarioError(
+            f"hour_profile is {name!r} but no {HOURS_PER_DAY}-hour profile was supplied; "
+            "it is read from the cohort's own admission times, never invented"
+        )
+    total = sum(profile)
+    if abs(total - 1.0) > 1e-9:
+        raise ScenarioError(f"hour profile sums to {total!r}, not 1.0")
+
+
+def assert_mix_is_declared(mix: str) -> None:
+    if mix not in PATIENT_MIXES:
+        raise ScenarioError(
+            f"patient_mix {mix!r} is not one of the {len(PATIENT_MIXES)} the contract names"
+        )

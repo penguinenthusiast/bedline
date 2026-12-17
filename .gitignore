@@ -14,3 +14,10 @@ data/snapshot/*/*.csv.gz
 # 1,595 rows of truth, prediction and interval lets a reader re-derive every
 # figure in the slice table without refitting anything.
 data/features/*.parquet
+
+# Plan 04, D10: data/scenarios.json IS committed. The named scenarios are the
+# assumptions, which is the part of this project a reader is entitled to
+# disagree with, so a change to one belongs in a diff. The per-run occupancy
+# traces are not committed: 200 x 365 numbers a scenario, rebuildable from the
+# seed in a seventh of a second, and committing them would be committing a cache.
+data/simulations/

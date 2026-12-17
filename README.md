@@ -6,13 +6,15 @@ may know at the prediction moment, counts how many stays each eligibility rule
 removes — and then publishes where the resulting model loses, which is most of
 the ward.
 
-Status: **M3 built.** The cohort is frozen, the feature table is built, the
-folds are drawn, and the model is fitted inside them. It beats the baseline by
-two hours and is worse than it for most patients — see below, which is the
-order those two facts belong in. See
+Status: **M4 built — the project is complete.** The cohort is frozen, the
+feature table is built, the folds are drawn, the model is fitted inside them,
+and a seeded occupancy simulation says what that model is worth to someone
+counting beds. The answer is less than the three earlier milestones implied,
+and the reason is the most useful thing here. See
 [Plan 01](docs/plans/plan-01-hour-24-boundary-audit.html) for the cohort,
-[Plan 02](docs/plans/plan-02-feature-table.html) for the table and
-[Plan 03](docs/plans/plan-03-evaluate-stay-estimates.html) for the model.
+[Plan 02](docs/plans/plan-02-feature-table.html) for the table,
+[Plan 03](docs/plans/plan-03-evaluate-stay-estimates.html) for the model and
+[Plan 04](docs/plans/plan-04-simulate-capacity.html) for the simulation.
 
 ---
 
@@ -134,6 +136,51 @@ conformal promises 80% and delivers 80.6% — but it keeps that promise by being
 numbers are published. "Correctly calibrated" and "useful" are different
 properties.
 
+## What M4 found
+
+M4 fits nothing. It reads the estimates M3 wrote to a file and asks a question
+the earlier milestones could not: at **8 arrivals a day**, how many beds does
+this fill? Every figure below is a consequence of that assumption, which is
+stated beside every number the simulation produces.
+
+Feed M3's estimates in the way a model is normally used — one number per
+patient — and the simulation models a unit running at **13.81** beds while the
+same arrivals really fill **19.88**. Six beds missing from twenty. Keep the
+spread M3 measured and the total comes back to **20.36**. Now swap the entire
+fitted model for M1's one-line median rule, spread kept, and the answer moves
+by **0.46** beds.
+
+| Change | Moves the answer by |
+| --- | ---: |
+| Dropping the measured spread | **6.55** beds |
+| Getting the arrival rate wrong by 10% | **2.07** beds |
+| Swapping the whole fitted model for the baseline | **0.46** beds |
+
+Three milestones of modelling are worth half a bed here. The uncertainty they
+measured is worth thirteen times that, and the single assumption a user types
+in is worth four times it. A model fitted on the log of a right-skewed label
+produces something median-like, and a bed count depends on the mean — so
+discarding the spread discards exactly the long-stay patients who fill the
+ward. The **7%** of stays running more than a further week hold **38.7%** of
+all the bed-days.
+
+So why keep the model at all? Because the whole-cohort agreement only holds
+for a ward that looks like the whole cohort. Simulate one admitting the
+quarter M3 ranks longest and it fills **33.55** beds, while resampling the
+cohort's measured stays says twenty — an error of **-40.8%**. The model's
+error on the same ward is **3.1%**. M3 is a poor predictor and a serviceable
+sorter, and capacity planning needs the second thing.
+
+One more result, from the finite-bed runs. Demand never changes, but a 22-bed
+unit under this load *observes itself* averaging **18.03** beds while turning
+away **329** patients a year — its own shortage, read back as spare capacity.
+A real unit has no column for the patients it never admitted.
+
+None of this is a forecast, and the reason is structural rather than modest:
+the demo records a discharge year and a time of day but never a date, so no
+occupancy series exists to compare a simulated one against. Little's law
+checks the arithmetic. Nothing available checks the premises.
+
 ## Reproducing it
 
 ```bash
@@ -141,6 +188,7 @@ uv run bedline snapshot     # fetch the five tables, verify against PhysioNet
 uv run bedline audit        # rebuild reports/cohort-audit.json
 uv run bedline features     # build the table, the labels and the folds
 uv run bedline model        # fit inside the folds, write the model audit
+uv run bedline simulate     # run the declared scenarios, write the audit
 uv run python -m unittest discover -s tests
 ```
 
@@ -166,6 +214,10 @@ build their own rows and always run.
 | `src/bedline/model.py` | The seven variants, each fitted inside one fold |
 | `src/bedline/conformal.py` | The interval, and the two ways of faking its coverage |
 | `src/bedline/evaluate.py` | The slice report — the headline, as D5 has it |
+| `src/bedline/scenario.py` | The assumptions as one object, complete or refused |
+| `src/bedline/simulate.py` | The clock, the beds and the seed. Nothing fitted |
+| `src/bedline/occupancy.py` | The scenario audit, every figure with its premises |
+| `data/scenarios.json` | The declared scenarios — decisions, so they are committed |
 | `data/features/folds.csv` | Which patient landed in which fold — a result, so it is committed |
 | `data/features/predictions.csv` | One row per stay: truth, baseline, prediction, interval |
 | `reports/*.json` | Every figure this project quotes, one file per milestone |
@@ -175,7 +227,8 @@ build their own rows and always run.
 ## How the figures stay honest
 
 Every number above comes from `reports/cohort-audit.json`,
-`reports/feature-audit.json` or `reports/model-audit.json`.
+`reports/feature-audit.json`, `reports/model-audit.json` or
+`reports/simulation-audit.json`.
 `tests/test_reported_figures.py` reads this README and the plans back and fails
 in both directions: a published figure that does not appear in the prose, and
 a number in the prose that the audit report does not hold. Adding a figure to
@@ -186,10 +239,10 @@ a sentence without adding it to the audit is itself a failure.
 Not a forecast for any real ward, unit or day. Not a clinical decision aid: a
 model that is worse than a one-line rule for 93% of patients has no business at
 a bedside, and the slice table above is published precisely so that nobody has
-to take the headline on trust. The occupancy model arriving in
-M4 is a discrete-event simulation whose arrival and service assumptions are
-chosen by hand; it answers what a set of assumptions implies, not what a
-hospital will experience. Not clinical advice.
+to take the headline on trust. The occupancy simulation answers what a set of
+assumptions implies, not what a hospital will experience: its arrival rate,
+bed count and case mix are chosen by hand and shown beside every number it
+produces. Not clinical advice.
 
 ## Data
 

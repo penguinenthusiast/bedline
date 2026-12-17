@@ -1,0 +1,462 @@
+{
+  "anchor_scenario": {
+    "arrivals_per_day": 8.0,
+    "beds": null,
+    "hour_profile": "flat",
+    "patient_mix": "whole_cohort",
+    "recorded_days": 365,
+    "runs": 200,
+    "seed": 1000,
+    "service_times": "model_spread",
+    "warm_up_days": 60,
+    "when_full": "refuse and count"
+  },
+  "arrival_hour": {
+    "busiest_hour": 21,
+    "busiest_share_pct": 7.4,
+    "busiest_to_quietest_ratio": 5.1,
+    "flat_mean_occupancy_beds": 20.3562,
+    "flat_would_be_pct": 4.2,
+    "measured_mean_occupancy_beds": 20.1045,
+    "moves_the_answer_beds": -0.2517,
+    "quietest_hour": 12,
+    "quietest_share_pct": 1.4,
+    "share_by_hour_pct": [
+      5.2,
+      5.02,
+      4.26,
+      4.33,
+      3.7,
+      4.08,
+      3.01,
+      3.2,
+      2.07,
+      2.26,
+      1.94,
+      2.63,
+      1.44,
+      2.45,
+      3.39,
+      4.14,
+      4.83,
+      4.7,
+      5.27,
+      6.33,
+      6.39,
+      7.4,
+      6.58,
+      5.39
+    ],
+    "verdict": "implemented, off by default, and documented as not mattering"
+  },
+  "arrival_means": "a patient crossing minute 1440, not a unit admission",
+  "bed_days": {
+    "longest_tenth_share_of_bed_days_pct": 46.1,
+    "mean_days": 2.4748,
+    "median_days": 1.1924,
+    "stays": 1595,
+    "tail_share_of_bed_days_pct": 38.7,
+    "tail_share_of_stays_pct": 7.1,
+    "tail_stays": 113,
+    "tail_threshold_days": 7.0,
+    "total_bed_days": 3947.3
+  },
+  "by_service_time": {
+    "baseline_spread": {
+      "days_over_nominal_beds_pct": 10.56,
+      "highest_day_seen": 41,
+      "is_the_control": false,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 19.8976,
+      "mean_peak_beds": 33.47,
+      "median_daily_beds": 20.0,
+      "p95_daily_beds": 27.0,
+      "p99_daily_beds": 31.0,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_by_contract": false,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "baseline_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      },
+      "source": "baseline_spread",
+      "vs_control_beds": 0.0182,
+      "vs_control_pct": 0.1
+    },
+    "measured": {
+      "days_over_nominal_beds_pct": 10.61,
+      "highest_day_seen": 41,
+      "is_the_control": true,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 19.8794,
+      "mean_peak_beds": 33.37,
+      "median_daily_beds": 20.0,
+      "p95_daily_beds": 27.0,
+      "p99_daily_beds": 31.0,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_by_contract": false,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "measured",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      },
+      "source": "measured",
+      "vs_control_beds": 0.0,
+      "vs_control_pct": 0.0
+    },
+    "model_point": {
+      "days_over_nominal_beds_pct": 0.22,
+      "highest_day_seen": 32,
+      "is_the_control": false,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 13.8095,
+      "mean_peak_beds": 25.71,
+      "median_daily_beds": 14.0,
+      "p95_daily_beds": 20.0,
+      "p99_daily_beds": 23.0,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_by_contract": true,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      },
+      "source": "model_point",
+      "vs_control_beds": -6.0699,
+      "vs_control_pct": -30.5
+    },
+    "model_spread": {
+      "days_over_nominal_beds_pct": 12.73,
+      "highest_day_seen": 41,
+      "is_the_control": false,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 20.3562,
+      "mean_peak_beds": 34.07,
+      "median_daily_beds": 20.0,
+      "p95_daily_beds": 28.0,
+      "p99_daily_beds": 31.0,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_by_contract": false,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      },
+      "source": "model_spread",
+      "vs_control_beds": 0.4768,
+      "vs_control_pct": 2.4
+    },
+    "what_the_model_is_worth_beds": 0.4586,
+    "what_the_spread_is_worth_beds": 6.5467
+  },
+  "capacity_curve": {
+    "22": {
+      "days_over_nominal_beds_pct": 0.0,
+      "highest_day_seen": 22,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 18.027,
+      "mean_peak_beds": 22.0,
+      "median_daily_beds": 18.0,
+      "p95_daily_beds": 22.0,
+      "p99_daily_beds": 22.0,
+      "patients_refused_per_year": 329.0,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_share_of_arrivals_pct": 11.24,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": 22,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "25": {
+      "days_over_nominal_beds_pct": 0.0,
+      "highest_day_seen": 25,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 19.2271,
+      "mean_peak_beds": 25.0,
+      "median_daily_beds": 19.0,
+      "p95_daily_beds": 25.0,
+      "p99_daily_beds": 25.0,
+      "patients_refused_per_year": 158.1,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_share_of_arrivals_pct": 5.4,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": 25,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "30": {
+      "days_over_nominal_beds_pct": 0.0,
+      "highest_day_seen": 30,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 20.1568,
+      "mean_peak_beds": 29.95,
+      "median_daily_beds": 20.0,
+      "p95_daily_beds": 27.0,
+      "p99_daily_beds": 29.0,
+      "patients_refused_per_year": 27.6,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_share_of_arrivals_pct": 0.94,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": 30,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "35": {
+      "days_over_nominal_beds_pct": 0.0,
+      "highest_day_seen": 35,
+      "mean_arrivals": 3408.8,
+      "mean_occupancy_beds": 20.3413,
+      "mean_peak_beds": 33.27,
+      "median_daily_beds": 20.0,
+      "p95_daily_beds": 28.0,
+      "p99_daily_beds": 31.0,
+      "patients_refused_per_year": 2.2,
+      "question": "What does a 25-bed unit taking 8 patients a day look like?",
+      "refused_share_of_arrivals_pct": 0.08,
+      "scenario": {
+        "arrivals_per_day": 8.0,
+        "beds": 35,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    }
+  },
+  "case_mix": {
+    "easier_quarter": {
+      "cohort_resampling_beds": 19.8794,
+      "cohort_resampling_error_pct": 94.9,
+      "model_spread_beds": 10.0385,
+      "model_spread_error_pct": -1.6,
+      "stays_admitted": 398,
+      "what_actually_happens_beds": 10.2005
+    },
+    "sicker_quarter": {
+      "cohort_resampling_beds": 19.8794,
+      "cohort_resampling_error_pct": -40.8,
+      "model_spread_beds": 34.5839,
+      "model_spread_error_pct": 3.1,
+      "stays_admitted": 398,
+      "what_actually_happens_beds": 33.5517
+    },
+    "whole_cohort": {
+      "cohort_resampling_beds": 19.8794,
+      "cohort_resampling_error_pct": 0.0,
+      "model_spread_beds": 20.3562,
+      "model_spread_error_pct": 2.4,
+      "stays_admitted": 1595,
+      "what_actually_happens_beds": 19.8794
+    }
+  },
+  "generated_at": "2026-12-17T07:08:22+00:00",
+  "littles_law": {
+    "arrivals_per_day": 8.0,
+    "difference_pct": 0.18,
+    "implied_beds": 20.3201,
+    "mean_sampled_service_days": 2.54,
+    "simulated_beds": 20.3562,
+    "what_it_checks": "the arithmetic, never the assumptions"
+  },
+  "no_validation": "the eICU demo carries a discharge year and a time of day but no date, so no admission timeline can be rebuilt and no real occupancy series exists to compare a simulated one against",
+  "nothing_is_fitted": "M4 reads the estimates M3 wrote to data/features/predictions.csv and fits nothing of its own. The only object it takes from M3 is a pool of measured errors, resampled rather than modelled.",
+  "permitted_output": "patient-level retrospective estimates and explicitly simulated occupancy; never a forecast of a named ward",
+  "refusals_hide_demand": {
+    "beds": 22,
+    "demand_beds": 20.3562,
+    "observed_occupancy_beds": 18.027,
+    "patients_refused_per_year": 329.0,
+    "understated_by_beds": 2.3292,
+    "why": "the patients a full unit turns away are not in its occupancy statistics, so a unit short of beds reads its own shortage as spare capacity"
+  },
+  "repetitions": {
+    "arrival_sensitivity_beds": 2.0733,
+    "contract_minimum_runs": 55,
+    "contract_sits_above_the_measurement": true,
+    "default_runs": 200,
+    "note": "Monte Carlo noise at the default run count is a fact about the draws; the arrival assumption beside it is a fact about the ward, and it is roughly forty times larger",
+    "runs_for_a_tenth_of_a_bed": 51,
+    "runs_measured": 2000,
+    "spread_of_one_run_beds": 0.7077,
+    "standard_error_beds": 0.05
+  },
+  "runtime": {
+    "milliseconds_per_run": 0.69,
+    "runs": 200,
+    "seconds_for_one_scenario": 0.137,
+    "seconds_for_the_whole_audit": 5.9
+  },
+  "sampler_bias": {
+    "as_measured": {
+      "mean_bias_pct": 2.6,
+      "mean_occupancy_beds": 20.3562,
+      "median_bias_pct": 20.2,
+      "p95_bias_pct": -4.0,
+      "ships": true
+    },
+    "cohort": {
+      "mean": 2.4748,
+      "median": 1.1924,
+      "p95": 8.7694
+    },
+    "mean_centred": {
+      "mean_bias_pct": 2.0,
+      "mean_occupancy_beds": 20.2249,
+      "median_bias_pct": 19.2,
+      "p95_bias_pct": -4.5,
+      "ships": false
+    },
+    "median_centred": {
+      "mean_bias_pct": 11.9,
+      "mean_occupancy_beds": 22.1861,
+      "median_bias_pct": 33.7,
+      "p95_bias_pct": 3.1,
+      "ships": false
+    }
+  },
+  "sensitivity": {
+    "arrivals_+10pct": {
+      "mean_occupancy_beds": 22.4295,
+      "moves_the_answer_beds": 2.0733,
+      "scenario": {
+        "arrivals_per_day": 8.8,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "arrivals_+20pct": {
+      "mean_occupancy_beds": 24.3983,
+      "moves_the_answer_beds": 4.0421,
+      "scenario": {
+        "arrivals_per_day": 9.6,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "arrivals_-10pct": {
+      "mean_occupancy_beds": 18.2904,
+      "moves_the_answer_beds": -2.0658,
+      "scenario": {
+        "arrivals_per_day": 7.2,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    },
+    "arrivals_-20pct": {
+      "mean_occupancy_beds": 16.2901,
+      "moves_the_answer_beds": -4.0661,
+      "scenario": {
+        "arrivals_per_day": 6.4,
+        "beds": null,
+        "hour_profile": "flat",
+        "patient_mix": "whole_cohort",
+        "recorded_days": 365,
+        "runs": 200,
+        "seed": 1000,
+        "service_times": "model_spread",
+        "warm_up_days": 60,
+        "when_full": "refuse and count"
+      }
+    }
+  },
+  "snapshot_id": "eicu-crd-demo-2.0",
+  "warm_up": {
+    "contract_settling_days": 35,
+    "contract_sits_above_the_measurement": true,
+    "day_10_beds": 17.83,
+    "day_1_beds": 3.32,
+    "day_20_beds": 19.64,
+    "day_30_beds": 19.85,
+    "day_5_beds": 14.78,
+    "first_day_it_stays_within_2_pct": 34,
+    "margin": "the scenarios discard 60 days, nearly twice the 35 the contract declares and about twice the longest settling day measured",
+    "recorded_from_day": 0,
+    "runs": 1200,
+    "settled_occupancy_beds": 20.3,
+    "trace_noise_pct": 0.24,
+    "warm_up_days_used": 60
+  },
+  "what_moves_the_answer_beds": {
+    "arrival_rate_by_10_pct": 2.0733,
+    "arrival_rate_by_20_pct": 4.0661,
+    "dropping_the_spread": 6.5467,
+    "swapping_the_whole_model": 0.4586
+  }
+}

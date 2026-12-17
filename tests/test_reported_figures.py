@@ -5,8 +5,9 @@ the hard way: figures computed in code stayed correct, figures typed into
 README files and case studies drifted away from them. Bedline starts with the
 check rather than retrofitting it.
 
-reports/cohort-audit.json, reports/feature-audit.json and
-reports/model-audit.json are together the single source for every quantity. Two checks run in opposite directions:
+reports/cohort-audit.json, reports/feature-audit.json, reports/model-audit.json
+and reports/simulation-audit.json are together the single source for every
+quantity. Two checks run in opposite directions:
 
   * every published figure must appear in the prose, formatted as published;
   * every grouped number in the prose (1,234 and larger) must be a figure the
@@ -26,7 +27,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from bedline import audit, coverage, evaluate
+from bedline import audit, coverage, evaluate, occupancy
 
 REPO_ROOT = audit.REPO_ROOT
 README = REPO_ROOT / "README.md"
@@ -37,9 +38,7 @@ PLANS_DIR = REPO_ROOT / "docs" / "plans"
 #: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
 #: pills agree, so a plan cannot be marked built while its figures go unchecked,
 #: and cannot be quietly exempted while claiming to be finished.
-# Plan 04 is awaiting approval: its figures come from the M4 probes, and the
-# simulation audit that will back them does not exist until M4 is built.
-PENDING_PLANS: set[str] = {"plan-04-simulate-capacity.html"}
+PENDING_PLANS: set[str] = set()
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
@@ -50,6 +49,8 @@ PILL_VOCABULARY = (
     "M2 built · features and folds",
     "Approved · M3 in progress",
     "M3 built · model and intervals",
+    "Approved · M4 in progress",
+    "M4 built · scenarios and capacity",
 )
 
 #: Numbers that are allowed in prose without being audit figures: calendar
@@ -131,17 +132,48 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("model.tail_classifier.precision_at_k", "{:.1f}", ("plan",)),
     ("model.tail_classifier.base_rate", "{:.1f}", ("plan",)),
     ("model.tail_classifier.lift_over_base_rate", "{:.1f}", ("plan",)),
+    # M4. The ordering the milestone exists to publish, and the two figures
+    # that give it its shape: what the spread is worth, and what the whole
+    # fitted model is worth. Neither is quotable without the other.
+    ("simulation.what_moves_the_answer_beds.dropping_the_spread", "{:.2f}", ("readme", "plan")),
+    (
+        "simulation.what_moves_the_answer_beds.swapping_the_whole_model",
+        "{:.2f}",
+        ("readme", "plan"),
+    ),
+    ("simulation.what_moves_the_answer_beds.arrival_rate_by_10_pct", "{:.2f}", ("readme", "plan")),
+    ("simulation.by_service_time.measured.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
+    ("simulation.by_service_time.baseline_spread.mean_occupancy_beds", "{:.2f}", ("plan",)),
+    ("simulation.by_service_time.model_spread.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
+    ("simulation.by_service_time.model_point.mean_occupancy_beds", "{:.2f}", ("readme", "plan")),
+    ("simulation.by_service_time.model_point.days_over_nominal_beds_pct", "{:.2f}", ("plan",)),
+    ("simulation.bed_days.tail_share_of_bed_days_pct", "{:.1f}", ("readme", "plan")),
+    ("simulation.case_mix.sicker_quarter.what_actually_happens_beds", "{:.2f}", ("readme", "plan")),
+    (
+        "simulation.case_mix.sicker_quarter.cohort_resampling_error_pct",
+        "{:.1f}",
+        ("readme", "plan"),
+    ),
+    ("simulation.case_mix.sicker_quarter.model_spread_error_pct", "{:.1f}", ("readme", "plan")),
+    ("simulation.case_mix.easier_quarter.cohort_resampling_error_pct", "{:.1f}", ("plan",)),
+    ("simulation.sampler_bias.as_measured.median_bias_pct", "{:.1f}", ("plan",)),
+    ("simulation.sampler_bias.median_centred.median_bias_pct", "{:.1f}", ("plan",)),
+    ("simulation.repetitions.spread_of_one_run_beds", "{:.2f}", ("plan",)),
+    ("simulation.refusals_hide_demand.observed_occupancy_beds", "{:.2f}", ("readme", "plan")),
+    ("simulation.refusals_hide_demand.patients_refused_per_year", "{:,.0f}", ("readme", "plan")),
+    ("simulation.littles_law.implied_beds", "{:.2f}", ("plan",)),
 )
 
 
 def reports() -> dict[str, Any]:
     """Every audit as one tree. M1 figures keep their paths; M2 figures sit
-    under `features` and M3 figures under `model`, so a path says which
-    milestone produced the number."""
+    under `features`, M3 under `model` and M4 under `simulation`, so a path
+    says which milestone produced the number."""
     return {
         **audit.load_report(),
         "features": coverage.load_report(),
         "model": evaluate.load_report(),
+        "simulation": occupancy.load_report(),
     }
 
 

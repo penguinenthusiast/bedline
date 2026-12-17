@@ -1,11 +1,11 @@
-"""Four commands: fetch the snapshot, audit the cohort, build the features, fit."""
+"""Five commands: fetch, audit, build the features, fit, and simulate."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 
-from bedline import audit, coverage, evaluate, snapshot
+from bedline import audit, coverage, evaluate, occupancy, snapshot
 from bedline.contract import ContractError
 
 
@@ -194,6 +194,75 @@ def _cmd_model(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_simulate(args: argparse.Namespace) -> int:
+    report = occupancy.build_report()
+    if not args.dry_run:
+        path = occupancy.write_report(report)
+        print(f"wrote {path.relative_to(snapshot.REPO_ROOT)}")
+        print("wrote data/scenarios.json\n")
+
+    anchor = report["anchor_scenario"]
+    print(
+        f"Scenario   {anchor['arrivals_per_day']:.0f} arrivals a day · "
+        f"{anchor['patient_mix']} · {anchor['runs']} runs of "
+        f"{anchor['recorded_days']} days after {anchor['warm_up_days']} discarded"
+    )
+    print("           an assumption, not a finding. What follows is the difference between")
+    print("           ways of answering the same question underneath it.\n")
+
+    print("How long each patient stays")
+    print(f"  {'source':<18s} {'mean beds':>9} {'vs control':>10} {'p95':>5} {'over 25':>8}")
+    for source in ("measured", "baseline_spread", "model_spread", "model_point"):
+        row = report["by_service_time"][source]
+        mark = "  <- refused by the contract" if row["refused_by_contract"] else ""
+        print(
+            f"  {source:<18s} {row['mean_occupancy_beds']:>9.2f} "
+            f"{row['vs_control_beds']:>+10.2f} {row['p95_daily_beds']:>5.0f} "
+            f"{row['days_over_nominal_beds_pct']:>7.2f}%{mark}"
+        )
+    moves = report["what_moves_the_answer_beds"]
+    print(
+        f"\n  Dropping the spread moves the answer {moves['dropping_the_spread']:.2f} beds. "
+        f"A 10% error in\n  arrivals moves it {moves['arrival_rate_by_10_pct']:.2f}. "
+        f"Swapping the whole fitted model moves it "
+        f"{moves['swapping_the_whole_model']:.2f}."
+    )
+
+    print("\nWhen the model earns its place")
+    print(f"  {'ward':<16s} {'happens':>8} {'cohort':>8} {'err':>7} {'model':>8} {'err':>7}")
+    for mix, row in report["case_mix"].items():
+        print(
+            f"  {mix:<16s} {row['what_actually_happens_beds']:>8.2f} "
+            f"{row['cohort_resampling_beds']:>8.2f} {row['cohort_resampling_error_pct']:>6.1f}% "
+            f"{row['model_spread_beds']:>8.2f} {row['model_spread_error_pct']:>6.1f}%"
+        )
+
+    print("\nWhat each bed count costs")
+    print(f"  {'beds':>5} {'refused/yr':>11} {'share':>7} {'observed':>9}")
+    for beds, row in report["capacity_curve"].items():
+        print(
+            f"  {beds:>5s} {row['patients_refused_per_year']:>11,.0f} "
+            f"{row['refused_share_of_arrivals_pct']:>6.2f}% {row['mean_occupancy_beds']:>9.2f}"
+        )
+    hides = report["refusals_hide_demand"]
+    print(
+        f"\n  At {hides['beds']} beds the unit observes itself at "
+        f"{hides['observed_occupancy_beds']:.2f} while demand is "
+        f"{hides['demand_beds']:.2f}:\n  its own shortage, read back as "
+        f"{hides['understated_by_beds']:.2f} beds of spare capacity."
+    )
+
+    law = report["littles_law"]
+    print(
+        f"\nArithmetic {law['arrivals_per_day']:.0f} a day x "
+        f"{law['mean_sampled_service_days']:.2f} d = {law['implied_beds']:.2f} beds by "
+        f"Little's law;\n           the simulation says {law['simulated_beds']:.2f}, "
+        f"{law['difference_pct']:.2f}% apart. That checks the arithmetic, never\n"
+        f"           the assumptions: {report['no_validation']}."
+    )
+    return 0
+
+
 def _rel(path: str) -> str:
     return path
 
@@ -201,7 +270,10 @@ def _rel(path: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="bedline",
-        description="Remaining ICU stay at hour 24, and where the estimate loses.",
+        description=(
+            "Remaining ICU stay at hour 24, where the estimate loses, and what it is "
+            "worth to someone counting beds."
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -223,6 +295,10 @@ def main(argv: list[str] | None = None) -> int:
     mod = sub.add_parser("model", help="fit inside each fold and write the model audit")
     mod.add_argument("--dry-run", action="store_true", help="print, do not write the report")
     mod.set_defaults(func=_cmd_model)
+
+    sim = sub.add_parser("simulate", help="run the declared scenarios and write the audit")
+    sim.add_argument("--dry-run", action="store_true", help="print, do not write the report")
+    sim.set_defaults(func=_cmd_simulate)
 
     args = parser.parse_args(argv)
     try:
