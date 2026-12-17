@@ -273,7 +273,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">M1 built · cohort audited</span>
 </nav>
 
 <main class="page">
@@ -283,8 +283,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>The hour-24 cohort and the prediction-time boundary</h1>
   <p class="lede">This plan freezes an open critical-care snapshot, writes down what a model may know at hour 24 of an ICU stay, and audits how many stays survive each eligibility rule. It fits nothing. By the end of it Bedline can state the <a class="term" href="#g-cohort">cohort</a> it will model, the label it will predict, the split that stops a repeat patient from grading themselves — and the median baseline that every later model has to beat.</p>
   <div class="meta">
-    <span class="pill wait">Awaiting your approval</span>
-    <span>Revision 1 · 16 Dec 2026</span>
+    <span class="pill approved">M1 built · cohort audited</span>
+    <span>Revision 3 · 16 Dec 2026</span>
     <span>Covers milestone 1 · Access and define</span>
   </div>
 </header>
@@ -294,6 +294,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="eyebrow">Orientation</div>
     <h2>How to read this plan</h2>
     <p class="prose">The page has two layers. The main text is the engineering plan: the decisions, their reasons, and what "done" means. Purple boxes explain the underlying ideas from first principles, so you can follow the plan without a computer-science background. Every number in this plan was computed from the snapshot before the plan was written; none of them was estimated.</p>
+    <p class="prose">Revision 3 reports M1 as built. Five figures moved when the pipeline recomputed them and the prose was corrected to match the code, which is the direction that correction is always allowed to run: the hour-0 lab count (7,746&nbsp;→&nbsp;7,745) and the first-six-hours share (32.4%&nbsp;→&nbsp;32.3%) because the hourly buckets are now taken over the final 1,595-stay cohort rather than the wider hour-24 set; the first-day density median (38&nbsp;→&nbsp;39 lab results) for the same reason; p75 and p95 of the label (2.81&nbsp;→&nbsp;2.82, 8.75&nbsp;→&nbsp;8.77) because the project now declares one percentile convention — three common ones disagreed in the second decimal; and the snapshot tag, which verifies the five tables this project fetches rather than the seven that were downloaded while the two candidate datasets were being compared. <code>tests/test_reported_figures.py</code> now reads these numbers back out of this page and fails if any of them drifts again.</p>
   </div>
   <div class="guide">
     <div><b>Numbered diagrams</b><small>Each node in a diagram has a number. The list under the diagram explains each numbered step in order.</small></div>
@@ -422,7 +423,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <path class="e dash" d="M814,72 H830" marker-end="url(#arr)"/>
         <text class="t-tag" x="12" y="136">2,520 unit stays</text>
         <text class="t-tag" x="12" y="152">1,841 patients</text>
-        <text class="t-tag" x="176" y="136">7 of 7 matched</text>
+        <text class="t-tag" x="176" y="136">5 of 5 matched</text>
         <text class="t-tag" x="176" y="152">on 16 Dec 2026</text>
         <text class="t-tag" x="340" y="136">read-only after M1</text>
         <text class="t-tag" x="340" y="152">never edited in place</text>
@@ -442,7 +443,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     </div>
     <ol class="steps">
       <li><span class="k">1</span><p><b>PhysioNet files.</b> The eICU-CRD demo publishes 31 gzipped CSV tables. M1 pulls the five it needs — <code>patient</code>, <code>lab</code>, <code>vitalPeriodic</code>, <code>apachePatientResult</code> and <code>hospital</code> — and records the rest as unused rather than pretending they do not exist.</p></li>
-      <li><span class="k">2</span><p><b>Checksum verify.</b> PhysioNet publishes its own <code>SHA256SUMS.txt</code> beside the data. Every downloaded file is hashed and compared; a mismatch aborts before anything is unpacked. All seven files checked on 16 Dec 2026 matched.</p></li>
+      <li><span class="k">2</span><p><b>Checksum verify.</b> PhysioNet publishes its own <code>SHA256SUMS.txt</code> beside the data. Every downloaded file is hashed and compared; a mismatch aborts before anything is unpacked. All five files checked on 16 Dec 2026 matched.</p></li>
       <li><span class="k">3</span><p><b>Frozen snapshot.</b> The verified files plus a <code>manifest.json</code> giving the version, DOI, pull date, per-file SHA-256 and the required citation. Nothing downstream ever reads PhysioNet again.</p></li>
       <li><span class="k">4</span><p><b>Gate ladder.</b> The six eligibility rules, applied in order and also each on its own, with both counts reported. This is where the 2,520 stays become the 1,595 the project will model.</p></li>
       <li><span class="k">5</span><p><b>Window cut.</b> Every measurement is kept only if its offset falls in the closed interval 0 to 1,440 minutes. Because eICU stores offsets in minutes from unit admission, this is a single inequality rather than a timestamp reconstruction. <span>M2.</span></p></li>
@@ -495,7 +496,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
           <li>Of 2,520 unit stays, <b>894 (35.5%) end before hour 24</b>. A naive "first 24 hours" window reaches past discharge for a third of the data.</li>
           <li><b>97,488 of 434,660 lab rows (22.4%) carry a negative offset</b> — recorded before the patient entered the unit. 114,553 more (26.4%) are stamped after that stay's unit discharge.</li>
           <li>Requiring a recorded discharge status removes <b>2 stays on its own and 0 behind the hour-24 gate</b>. A rule that never fires needs testing alone to tell "no problem" from "never ran".</li>
-          <li>Lab volume is <b>7,746 results in hour 0 against 1,699 in hour 21</b>; the first six hours hold 32.4% of the day's labs. Any "number of measurements" feature partly encodes time since admission.</li>
+          <li>Lab volume is <b>7,745 results in hour 0 against 1,699 in hour 21</b>; the first six hours hold 32.3% of the day's labs. Any "number of measurements" feature partly encodes time since admission.</li>
           <li><b>98 stays record age as the string <code>&gt; 89</code></b>, not a number. 63 of them are in the final cohort.</li>
           <li>The PhysioNet page describes the demo as <b>20 hospitals</b>; the data holds <b>186 distinct <code>hospitalid</code></b> values, none with 50 stays.</li>
         </ul>
@@ -679,6 +680,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <span class="new">├── reports/</span>
 <span class="new">│   └── cohort-audit.json</span>  <span class="c"># the single source of figures</span>
 <span class="new">└── tests/</span>
+<span class="new">    ├── support.py</span>         <span class="c"># skip helper, synthetic rows</span>
 <span class="new">    ├── test_manifest.py</span>
 <span class="new">    ├── test_gates.py</span>
 <span class="new">    ├── test_boundary.py</span>
@@ -701,7 +703,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </div>
   <div class="basics">
     <div class="label">In plain terms · why write the same rule twice</div>
-    <p>Writing the eligibility gates in both SQL and Python looks like duplicated work, and normally duplication is a smell. Here it is a cheap independent check: two people translating the same sentence into two languages will agree only if the sentence was unambiguous. If the SQL says 1,595 stays and the Python says 1,597, the contract has a hole — perhaps one of them treats a stay lasting exactly 1,440 minutes as eligible and the other does not. Finding that in M1 costs an afternoon; finding it in M3, as an unexplained score, costs a week.</p>
+    <p>Writing the eligibility gates in both SQL and Python looks like duplicated work, and normally duplication is a smell. Here it is a cheap independent check: two people translating the same sentence into two languages will agree only if the sentence was unambiguous. If the SQL says 1,595 stays and the Python says one more, the contract has a hole — perhaps one of them treats a stay lasting exactly 1,440 minutes as eligible and the other does not. Finding that in M1 costs an afternoon; finding it in M3, as an unexplained score, costs a week.</p>
   </div>
 </section>
 
@@ -724,7 +726,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <tr><th scope="row">Split key</th><td><code>uniquepid</code> — the patient, not the stay, not the hospital stay.</td><td>198 patients in the cohort contribute more than one eligible stay, up to 8. Splitting by stay would let a patient grade themselves.</td></tr>
         <tr><th scope="row">ICU exit</th><td>Discharge alive or death in the unit. Both end bed occupancy and both are in the label; the mode is carried as a separate column.</td><td>For a capacity question the bed is freed either way. For a clinical reading they are not the same event, so every result is split by exit mode.</td></tr>
         <tr><th scope="row">Permitted output</th><td>Patient-level retrospective estimates and explicitly simulated occupancy. Never a forecast of a named ward.</td><td>eICU dates are de-identified and offsets are relative, so real calendar occupancy cannot be reconstructed from this data at all.</td></tr>
-        <tr><th scope="row">Snapshot</th><td><code>eicu-crd-demo</code> v2.0, DOI <code>10.13026/gxmm-es70</code>, pulled 16 Dec 2026, seven files SHA-256 verified.</td><td>A figure is only reproducible if the data behind it is pinned.</td></tr>
+        <tr><th scope="row">Snapshot</th><td><code>eicu-crd-demo</code> v2.0, DOI <code>10.13026/gxmm-es70</code>, pulled 16 Dec 2026, five files SHA-256 verified.</td><td>A figure is only reproducible if the data behind it is pinned.</td></tr>
       </tbody>
     </table>
   </div>
@@ -778,14 +780,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <li><b>198 patients contribute more than one stay</b>, up to 8. This is why the split key is the patient.</li>
         <li>ICU exit: <b>1,518 discharged alive, 77 died in the unit</b>. A further 61 died later in hospital, so hospital mortality in the cohort is 138.</li>
         <li>Stay types: 1,374 <code>admit</code>, 100 <code>stepdown/other</code>, 63 <code>readmit</code>, 58 <code>transfer</code>.</li>
-        <li>First-day measurement density: median <b>38 lab results</b> across <b>30 distinct lab names</b> per stay.</li>
+        <li>First-day measurement density: median <b>39 lab results</b> across <b>30 distinct lab names</b> per stay.</li>
         <li><b>63 stays record age as <code>&gt; 89</code></b> rather than a number, which the contract must handle explicitly.</li>
       </ul>
     </div>
     <div class="card">
       <h3>The label, and the bar to beat</h3>
       <ul>
-        <li>Remaining stay after hour 24: median <b>1.19 days</b>, mean 2.47, p75 2.81, p90 5.70, p95 8.75, max <b>45.18</b>.</li>
+        <li>Remaining stay after hour 24: median <b>1.19 days</b>, mean 2.47, p75 2.82, p90 5.70, p95 8.77, max <b>45.18</b>.</li>
         <li><b>113 stays (7.1%) run more than a further week</b> and hold a disproportionate share of the bed-days. Error on this tail is what a capacity planner actually feels.</li>
         <li>The <a class="term" href="#g-baseline">median baseline</a> — answer 1.19 days for everyone — costs <b>1.92 days of <a class="term" href="#g-mae">mean absolute error</a></b>.</li>
         <li>That number is published now, before any model exists, so M3's comparison cannot be arranged after the fact.</li>
@@ -795,7 +797,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </div>
   <div class="card">
     <h3>Why this snapshot, and what choosing it costs</h3>
-    <p>The MIMIC-IV demo was measured the same day as the direct alternative. It holds <b>140 ICU stays from 100 patients</b>, of which only <b>117 stays from 88 patients</b> are still in the ICU at hour 24. It is far richer per stay — a median of 1,227 charted values across 238 distinct items in the first day, against eICU's 38 labs — and it shares a schema with full MIMIC-IV 3.1, so SQL written against it would transfer unchanged. But 88 patients cannot carry a patient-separated evaluation: a held-out fold would hold roughly 26 people, and no error difference measured on 26 people is reportable. Bedline would have stalled at M1 until credentialing completed.</p>
+    <p>The MIMIC-IV demo was measured the same day as the direct alternative. It holds <b>140 ICU stays from 100 patients</b>, of which only <b>117 stays from 88 patients</b> are still in the ICU at hour 24. It is far richer per stay — a median of 1,227 charted values across 238 distinct items in the first day, against eICU's 39 labs — and it shares a schema with full MIMIC-IV 3.1, so SQL written against it would transfer unchanged. But 88 patients cannot carry a patient-separated evaluation: a held-out fold would hold roughly 26 people, and no error difference measured on 26 people is reportable. Bedline would have stalled at M1 until credentialing completed.</p>
     <p>The eICU demo's cost is the mirror image. Per-stay detail is thinner, the sample is a convenience sample rather than a representative cohort, and its 186 hospitals hold at most 40 stays each — so <b>per-site arrival rates cannot be estimated from it</b>, and the occupancy simulation stays declaredly synthetic. The case study will say all of this rather than quote 1,595 as though it were a population.</p>
     <p class="note">Both demos are open access under the ODbL with published SHA-256 manifests, so neither choice makes Bedline the first project in this portfolio without a frozen real snapshot. The one PhysioNet credentialing unlocks either full dataset — eICU-CRD 2.0 with 200,859 unit stays across 208 hospitals, or MIMIC-IV 3.1 — so choosing eICU does not forfeit the upgrade. Starting that credentialing now is <a href="#decisions">D2</a>.</p>
   </div>
@@ -878,30 +880,30 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="section-head">
     <div class="eyebrow">Your checkpoint</div>
     <h2>Decisions for you</h2>
-    <p class="prose">D1 and D3 you settled before this page was written, from the measurements above. The rest carry a recommendation; approving this plan approves them as written, and saying so changes any of them before a line of code exists.</p>
+    <p class="prose">All eleven are settled. D1 and D3 you settled from the measurements above before this page was written; you approved the rest as recommended on 16 Dec 2026, which is what released M1 to be built. D2 and D10 are the two that are yours to run rather than mine.</p>
   </div>
   <div class="decisions">
     <div class="decision settled"><span class="k">D1</span><div class="q">Settled · The cohort source is the eICU-CRD demo v2.0.</div>
       <span class="rec">Chosen over the MIMIC-IV demo because it is the only open option with enough stays past hour 24 to carry M2 and M3 honestly: 1,595 eligible stays from 1,311 patients against 117 from 88. Both are open access under the ODbL with published SHA-256 manifests, so the portfolio's frozen-real-snapshot through-line holds. The cost — thinner per-stay detail and a convenience sample — is stated in the case study rather than glossed.</span></div>
-    <div class="decision"><span class="k">D2</span><div class="q">Start PhysioNet credentialing now, in parallel with M1.</div>
+    <div class="decision settled"><span class="k">D2</span><div class="q">Settled · Start PhysioNet credentialing now, in parallel with M1. Yours to run.</div>
       <span class="rec">Yours to run, and it takes days to weeks regardless of what Bedline does meanwhile: a CITI human-subjects research course, then a credentialing application, then a per-project data use agreement. Nothing in M1 to M4 depends on it, but it is the only route to eICU-CRD full (200,859 unit stays, 208 hospitals) or MIMIC-IV 3.1, and starting it today means the upgrade is available around the time M3 lands. Recommended: begin it this week.</span></div>
     <div class="decision settled"><span class="k">D3</span><div class="q">Settled · Bedline's plans use <code>#226b80</code>, not the roadmap's <code>#287e96</code>.</div>
       <span class="rec">The roadmap colour measures 4.37:1 against this page's background — the only accent in the portfolio below the WCAG AA threshold of 4.5:1 for body text, and the accent carries links, glossary terms and the active contents entry. <code>#226b80</code> keeps the hue (193.1°) and saturation exactly and lowers brightness, giving 5.66:1, inside the 5.50–6.29 band Variant, Ligand, Cohort Atlas and Folio all sit in. <code>#287e96</code> remains Bedline's room colour on the live site, where it is a large fill rather than text — the same split Cohort Atlas made between its plan petrol and its ink-violet room.</span></div>
-    <div class="decision"><span class="k">D4</span><div class="q">The prediction time is minute 1,440 and the label is remaining ICU stay in days.</div>
+    <div class="decision settled"><span class="k">D4</span><div class="q">Settled · The prediction time is minute 1,440 and the label is remaining ICU stay in days.</div>
       <span class="rec">Recommended as written in the contract table. The alternative framing — predicting the <i>total</i> stay rather than the remainder — makes the first 24 hours part of the answer, which inflates every accuracy figure for free. Remaining stay is also the quantity the simulation queues.</span></div>
-    <div class="decision"><span class="k">D5</span><div class="q">Death in the unit stays in the label, with exit mode reported beside every result.</div>
+    <div class="decision settled"><span class="k">D5</span><div class="q">Settled · Death in the unit stays in the label, with exit mode reported beside every result.</div>
       <span class="rec">Recommended. 77 of 1,595 stays end in death in the unit. For the capacity question a bed is freed either way, so excluding them would misstate occupancy; for a clinical reading they are a different event, so every error figure is also reported split by exit mode. The alternative — treating death as <a class="term" href="#g-censoring">censoring</a> — belongs in M3's survival arm as a declared secondary analysis, not in the primary label.</span></div>
-    <div class="decision"><span class="k">D6</span><div class="q">Measurements from before unit admission are excluded in M1.</div>
+    <div class="decision settled"><span class="k">D6</span><div class="q">Settled · Measurements from before unit admission are excluded in M1.</div>
       <span class="rec">Recommended. 97,488 lab rows (22.4%) have a negative offset. A clinician at hour 24 could in principle see them, but admitting them turns the window from one inequality into a rule with its own cut-off to justify. M1 excludes and counts them; M2 may add them back as a measured sensitivity, reporting what it changes.</span></div>
-    <div class="decision"><span class="k">D7</span><div class="q">Evaluation folds are grouped by <code>uniquepid</code>.</div>
+    <div class="decision settled"><span class="k">D7</span><div class="q">Settled · Evaluation folds are grouped by <code>uniquepid</code>.</div>
       <span class="rec">Recommended, and asserted by a test rather than left to convention. 198 of 1,311 patients have more than one eligible stay, one of them eight. Grouping by stay would be the single most flattering mistake available to this project.</span></div>
-    <div class="decision"><span class="k">D8</span><div class="q">DuckDB for the queries, with every gate count also computed in plain Python.</div>
+    <div class="decision settled"><span class="k">D8</span><div class="q">Settled · DuckDB for the queries, with every gate count also computed in plain Python.</div>
       <span class="rec">Recommended. The project's claim is competence with temporal SQL, so the contract should live in SQL from M1. DuckDB reads the gzipped CSVs directly with no server and supports the window functions M2 needs. The Python duplicate costs about forty lines and converts a whole class of silent misreadings into a failing test.</span></div>
-    <div class="decision"><span class="k">D9</span><div class="q">What goes into the public repository, under the ODbL.</div>
+    <div class="decision settled"><span class="k">D9</span><div class="q">Settled · What goes into the public repository, under the ODbL.</div>
       <span class="rec">Recommended: commit the manifest, the SQL, the code and <code>reports/cohort-audit.json</code> — counts and distributions only. The snapshot files themselves are fetched by <code>uv run bedline snapshot</code> and git-ignored, so the repository stays small and the data arrives from PhysioNet with its own attribution intact. The audit report is a derived database: it ships with the ODbL notice and the required eICU citation. No row-level patient data is committed.</span></div>
-    <div class="decision"><span class="k">D10</span><div class="q">Installing uv, which is yours to run.</div>
+    <div class="decision settled"><span class="k">D10</span><div class="q">Settled · Installing uv, which is yours to run.</div>
       <span class="rec">The four finished projects already use it, so it is probably present — <code>uv --version</code> settles it. If it is missing it would come from Astral's installer script, which downloads and runs code from the internet, so that command is yours: <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>.</span></div>
-    <div class="decision"><span class="k">D11</span><div class="q">M1 publishes the median baseline, even though M1 fits nothing.</div>
+    <div class="decision settled"><span class="k">D11</span><div class="q">Settled · M1 publishes the median baseline, even though M1 fits nothing.</div>
       <span class="rec">Recommended. A median and a mean absolute error are counts, not a fitted model, so publishing them does not break the "M1 fits nothing" rule the way Cohort Atlas kept it. Publishing them <i>before</i> any model exists is what makes M3's comparison a prediction rather than a reaction: 1.92 days is on the record, and a model that cannot beat it has a result to report, not a failure to hide.</span></div>
   </div>
 </section>
@@ -979,7 +981,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </dl>
 </section>
 
-<footer>Bedline · Plan 01 · revision 1 · 16 Dec 2026 · source files: <code>docs/prediction-contract.md</code>, <code>docs/data-source.md</code>, <code>reports/cohort-audit.json</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
+<footer>Bedline · Plan 01 · revision 3 · 16 Dec 2026 · source files: <code>docs/prediction-contract.md</code>, <code>docs/data-source.md</code>, <code>reports/cohort-audit.json</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
 
 </main>
 </div>

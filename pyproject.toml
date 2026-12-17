@@ -1,0 +1,33 @@
+[project]
+name = "bedline"
+version = "0.1.0"
+description = "Remaining ICU stay at hour 24, and an explicitly simulated bed-demand planner"
+requires-python = ">=3.12"
+
+# Plan 01, decision D8. DuckDB runs the contract as real SQL -- including the
+# window functions M2 needs -- straight against the gzipped CSVs, with no
+# server and no import step. Pydantic holds the manifest and the contract as
+# typed objects with extra="forbid", so a misspelled field fails instead of
+# being ignored. Nothing else is needed for M1: the gates, the counts and the
+# median baseline are plain Python beside the SQL, on purpose (D8 again).
+dependencies = [
+    "duckdb>=1.1,<2",
+    "pydantic>=2.9,<3",
+]
+
+[project.optional-dependencies]
+# Milestone 3 onward. M1 fits nothing, so it installs no modelling stack.
+dev = ["ruff>=0.7,<0.15"]
+
+[project.scripts]
+bedline = "bedline.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bedline"]
+
+[tool.ruff]
+line-length = 100

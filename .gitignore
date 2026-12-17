@@ -1,0 +1,8 @@
+.DS_Store
+.env
+__pycache__/
+.ruff_cache/
+# D9: the snapshot is fetched, never committed. `uv run bedline snapshot`
+# rebuilds it from PhysioNet and verifies it against the committed manifest.
+data/snapshot/*/*.csv.gz
+.venv/

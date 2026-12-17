@@ -1,0 +1,336 @@
+{
+  "generated_utc": "2026-12-17T03:57:53+00:00",
+  "milestone": "M1",
+  "fits_nothing": true,
+  "contract": {
+    "snapshot_id": "eicu-crd-demo-2.0",
+    "time_zero": "unit admission (offset 0)",
+    "prediction_minute": 1440,
+    "window_start_minute": 0,
+    "window_end_minute": 1440,
+    "label": "remaining ICU stay in days = (unitdischargeoffset - 1440) / 1440",
+    "eligibility": "unitdischargeoffset > 1440, a strict inequality",
+    "stay_key": "patientunitstayid",
+    "split_key": "uniquepid",
+    "exit_modes": [
+      "Alive",
+      "Expired"
+    ],
+    "headline_metric": "mean_absolute_error_days",
+    "pre_admission_measurements": "excluded in M1 (D6); a declared M2 sensitivity",
+    "permitted_output": "patient-level retrospective estimates and explicitly simulated occupancy; never a forecast of a named ward"
+  },
+  "snapshot": {
+    "snapshot_id": "eicu-crd-demo-2.0",
+    "doi": "10.13026/gxmm-es70",
+    "licence": "Open Data Commons Open Database License (ODbL) v1.0",
+    "citation": "Johnson, A., Pollard, T., Badawi, O., & Raffa, J. (2019). eICU Collaborative Research Database Demo (version 2.0). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/gxmm-es70",
+    "pulled_utc": "2026-12-17T03:53:39+00:00",
+    "tables_fetched": [
+      "patient",
+      "lab",
+      "vitalPeriodic",
+      "apachePatientResult",
+      "hospital"
+    ],
+    "tables_verified": 5,
+    "tables_deferred_to_m2": [
+      "vitalPeriodic"
+    ],
+    "files": [
+      {
+        "name": "patient.csv.gz",
+        "sha256": "15e1eb52169828e3cfff3b67132a087298de4d0365bbb31bb294f6043bffd474",
+        "bytes": 136791
+      },
+      {
+        "name": "lab.csv.gz",
+        "sha256": "e06852850abeb65211bc22ac43f17121ba41b14656fac862396449af84d8273a",
+        "bytes": 5729763
+      },
+      {
+        "name": "vitalPeriodic.csv.gz",
+        "sha256": "04dc093a2e77cd4c52ac7f2a47a8356fbb7456c7f15deb20d5abb1ca4303231d",
+        "bytes": 19391070
+      },
+      {
+        "name": "apachePatientResult.csv.gz",
+        "sha256": "ce799692737f7a712c59aa8fbb9a302cee7c719887f0638caed3ae144b166821",
+        "bytes": 214122
+      },
+      {
+        "name": "hospital.csv.gz",
+        "sha256": "4ed356f9c4e7c8ce80e89241697e94b77f21c2f325cd6ad126794b1e92805ef4",
+        "bytes": 759
+      }
+    ]
+  },
+  "gate_ladder": [
+    {
+      "id": "G1",
+      "rule": "Row present in patient",
+      "remaining": 2520,
+      "removed_in_order": 0,
+      "fails_alone": 0
+    },
+    {
+      "id": "G2",
+      "rule": "unitdischargeoffset recorded and greater than 0",
+      "remaining": 2508,
+      "removed_in_order": 12,
+      "fails_alone": 12
+    },
+    {
+      "id": "G3",
+      "rule": "Still in the unit at minute 1440",
+      "remaining": 1626,
+      "removed_in_order": 882,
+      "fails_alone": 894
+    },
+    {
+      "id": "G4",
+      "rule": "unitdischargestatus recorded",
+      "remaining": 1626,
+      "removed_in_order": 0,
+      "fails_alone": 2
+    },
+    {
+      "id": "G5",
+      "rule": "Age recorded",
+      "remaining": 1624,
+      "removed_in_order": 2,
+      "fails_alone": 4
+    },
+    {
+      "id": "G6",
+      "rule": "At least one lab result inside [0, 1440]",
+      "remaining": 1595,
+      "removed_in_order": 29,
+      "fails_alone": 173
+    }
+  ],
+  "source_rows": {
+    "unit_stays": 2520,
+    "patients": 1841,
+    "hospital_stays": 2174,
+    "hospitals": 186
+  },
+  "cohort": {
+    "stays": 1595,
+    "patients": 1311,
+    "hospital_stays": 1491,
+    "hospitals": 186,
+    "patients_with_more_than_one_stay": 198,
+    "max_stays_for_one_patient": 8,
+    "age_capped_in_cohort": 63,
+    "age_capped_in_source": 98,
+    "exit_alive": 1518,
+    "exit_died_in_unit": 77,
+    "hospital_deaths": 138,
+    "died_after_leaving_icu": 61,
+    "exit_breakdown": {
+      "Alive": 1518,
+      "Expired": 77
+    },
+    "stay_type_breakdown": {
+      "admit": 1374,
+      "stepdown/other": 100,
+      "readmit": 63,
+      "transfer": 58
+    },
+    "stays_per_patient_histogram": {
+      "1": 1113,
+      "2": 142,
+      "3": 36,
+      "4": 13,
+      "5": 6,
+      "8": 1
+    }
+  },
+  "label": {
+    "stays": 1595,
+    "min_days": 0.0007,
+    "median_days": 1.1924,
+    "mean_days": 2.4748,
+    "p75_days": 2.8174,
+    "p90_days": 5.7035,
+    "p95_days": 8.7694,
+    "max_days": 45.1799,
+    "over_a_further_week": 113,
+    "over_a_further_week_share": 7.08
+  },
+  "median_baseline": {
+    "method": "median remaining stay for every stay",
+    "prediction_days": 1.1924,
+    "mean_absolute_error_days": 1.9235,
+    "stays": 1595
+  },
+  "lab_table": {
+    "rows_total": 434660,
+    "before_unit_admission": 97488,
+    "inside_window": 98870,
+    "after_unit_discharge": 114553,
+    "window": [
+      0,
+      1440
+    ]
+  },
+  "first_day_density": {
+    "cohort_stays_measured": 1595,
+    "median_results_per_stay": 39,
+    "median_distinct_names_per_stay": 30,
+    "min_results_per_stay": 1,
+    "max_results_per_stay": 279
+  },
+  "measurement_rate": {
+    "cohort_results_in_first_day": 75481,
+    "results_by_hour": {
+      "0": 7745,
+      "1": 4398,
+      "2": 3130,
+      "3": 3258,
+      "4": 2869,
+      "5": 3001,
+      "6": 3486,
+      "7": 3510,
+      "8": 3394,
+      "9": 3200,
+      "10": 2890,
+      "11": 3535,
+      "12": 3976,
+      "13": 3329,
+      "14": 2890,
+      "15": 3129,
+      "16": 3286,
+      "17": 2278,
+      "18": 2295,
+      "19": 2399,
+      "20": 2042,
+      "21": 1699,
+      "22": 1900,
+      "23": 1842
+    },
+    "busiest_hour": 0,
+    "busiest_hour_results": 7745,
+    "quietest_hour": 21,
+    "quietest_hour_results": 1699,
+    "first_six_hours_share": 32.3
+  },
+  "window_edge": {
+    "note": "lab results at the minutes either side of the closed end of the window; this is what the word 'closed' is worth in rows",
+    "minute_1439": 25,
+    "minute_1440_included": 50,
+    "minute_1441_excluded": 74
+  },
+  "missingness": {
+    "age": {
+      "blank": 4,
+      "of": 2520
+    },
+    "gender": {
+      "blank": 4,
+      "of": 2520
+    },
+    "unitdischargestatus": {
+      "blank": 2,
+      "of": 2520
+    },
+    "unitdischargeoffset": {
+      "blank": 0,
+      "of": 2520
+    },
+    "admissionweight": {
+      "blank": 198,
+      "of": 2520
+    },
+    "admissionheight": {
+      "blank": 69,
+      "of": 2520
+    },
+    "apacheadmissiondx": {
+      "blank": 299,
+      "of": 2520
+    },
+    "unitadmitsource": {
+      "blank": 22,
+      "of": 2520
+    }
+  },
+  "alternatives": {
+    "mimic_iv_demo": {
+      "snapshot": "mimic-iv-demo 2.2",
+      "url": "https://physionet.org/content/mimic-iv-demo/2.2/",
+      "measured_on": "2026-12-16",
+      "reproduced_by_this_pipeline": false,
+      "icu_stays": 140,
+      "patients": 100,
+      "hospital_admissions": 128,
+      "stays_past_hour_24": 117,
+      "patients_past_hour_24": 88,
+      "in_hospital_deaths": 15,
+      "median_charted_values_first_day": 1227,
+      "median_distinct_itemids_first_day": 238,
+      "stays_shorter_than_24h": 23,
+      "chartevents_rows": 668862,
+      "chartevents_before_intime": 2808,
+      "chartevents_after_outtime": 204
+    }
+  },
+  "superseded_figures": [
+    {
+      "figure": "measurement_rate.busiest_hour_results",
+      "was": 7746,
+      "now": 7745,
+      "revision": 3,
+      "reason": "hourly buckets recomputed over the final cohort, not the wider hour-24 set"
+    },
+    {
+      "figure": "measurement_rate.first_six_hours_share",
+      "was": 32.4,
+      "now": 32.3,
+      "revision": 3,
+      "reason": "same recomputation"
+    },
+    {
+      "figure": "first_day_density.median_results_per_stay",
+      "was": 38,
+      "now": 39,
+      "revision": 3,
+      "reason": "same recomputation"
+    },
+    {
+      "figure": "label.p75_days",
+      "was": 2.81,
+      "now": 2.82,
+      "revision": 3,
+      "reason": "percentile convention declared as nearest-rank"
+    },
+    {
+      "figure": "label.p95_days",
+      "was": 8.75,
+      "now": 8.77,
+      "revision": 3,
+      "reason": "percentile convention declared as nearest-rank"
+    },
+    {
+      "figure": "snapshot.tables_verified",
+      "was": 7,
+      "now": 5,
+      "revision": 3,
+      "reason": "seven files were downloaded while comparing two candidate datasets; this pipeline fetches and verifies five"
+    }
+  ],
+  "credentialed_upgrade": {
+    "eicu_crd_full": {
+      "unit_stays": 200859,
+      "patients": 139367,
+      "hospitals": 208,
+      "units": 335,
+      "access": "credentialed user + data use agreement"
+    },
+    "mimic_iv_3_1": {
+      "access": "credentialed user + training + data use agreement"
+    }
+  },
+  "prediction_minute": 1440
+}

@@ -1,0 +1,35 @@
+{
+  "snapshot_id": "eicu-crd-demo-2.0",
+  "source_url": "https://physionet.org/files/eicu-crd-demo/2.0/",
+  "doi": "10.13026/gxmm-es70",
+  "licence": "Open Data Commons Open Database License (ODbL) v1.0",
+  "citation": "Johnson, A., Pollard, T., Badawi, O., & Raffa, J. (2019). eICU Collaborative Research Database Demo (version 2.0). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/gxmm-es70",
+  "pulled_utc": "2026-12-17T03:53:39+00:00",
+  "files": [
+    {
+      "name": "patient.csv.gz",
+      "sha256": "15e1eb52169828e3cfff3b67132a087298de4d0365bbb31bb294f6043bffd474",
+      "bytes": 136791
+    },
+    {
+      "name": "lab.csv.gz",
+      "sha256": "e06852850abeb65211bc22ac43f17121ba41b14656fac862396449af84d8273a",
+      "bytes": 5729763
+    },
+    {
+      "name": "vitalPeriodic.csv.gz",
+      "sha256": "04dc093a2e77cd4c52ac7f2a47a8356fbb7456c7f15deb20d5abb1ca4303231d",
+      "bytes": 19391070
+    },
+    {
+      "name": "apachePatientResult.csv.gz",
+      "sha256": "ce799692737f7a712c59aa8fbb9a302cee7c719887f0638caed3ae144b166821",
+      "bytes": 214122
+    },
+    {
+      "name": "hospital.csv.gz",
+      "sha256": "4ed356f9c4e7c8ce80e89241697e94b77f21c2f325cd6ad126794b1e92805ef4",
+      "bytes": 759
+    }
+  ]
+}
