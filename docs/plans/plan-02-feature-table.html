@@ -289,7 +289,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <p class="lede">M1 froze the snapshot and defined the <a class="term" href="#g-cohort">cohort</a>. M2 turns 1,595 eligible stays into one row each, built only from the first 24 hours, and draws the folds that M3 will be scored in. It still fits nothing. The plan rests on a measurement that overturned the design M1 sketched: the laboratory results are too sparse to carry <a class="term" href="#g-slope">slopes</a>, and the bedside monitor is dense enough to carry everything.</p>
   <div class="meta">
     <span class="pill approved">M2 built · features and folds</span>
-    <span>Revision 3 · 16 Dec 2026</span>
+    <span>Revision 4 · 16 Dec 2026</span>
     <span>Covers milestone 2 · Build temporal SQL</span>
   </div>
 </header>
@@ -850,7 +850,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 
     <div class="decision settled"><div class="k">D7</div><div class="q">Whether to add a second, stricter split.</div><div class="rec"><b>Settled · Yes — hold out whole hospitals as a secondary report.</b> 186 hospitals contribute and none holds more than 17 stays, so holding out 36 of them costs 314 stays, 19.7% of the cohort, and nothing structural. Only 10 patients appear at more than one hospital, and they are removed from the held-out side. The patient split stays the headline, as Plan 01 contracted; the hospital split is the one a reader will ask about.</div></div>
 
-    <div class="decision settled"><div class="k">D8</div><div class="q">What to do about missing values.</div><div class="rec"><b>Settled · Nothing, in M2.</b> The table carries nulls and an explicit flag per value. Filling a blank requires computing something from data, which makes it a fitted step, which means it belongs inside a training fold in M3. Imputing here would be convenient and would quietly carry the held-out patients into every fold. Built, the cost is visible: 36 of the 73 columns hold at least one blank, and only 778 of the 1,595 rows are complete. M3 fills them inside the training fold or not at all.</div></div>
+    <div class="decision settled"><div class="k">D8</div><div class="q">What to do about missing values.</div><div class="rec"><b>Settled · Nothing, in M2.</b> The table carries nulls and an explicit flag per value. Filling a blank requires computing something from data, which makes it a fitted step, which means it belongs inside a training fold in M3. Imputing here would be convenient and would quietly carry the held-out patients into every fold. Built, the cost is visible: 36 of the 73 columns hold at least one blank, and only 777 of the 1,595 rows are complete. M3 fills them inside the training fold or not at all. <b>Corrected in M3:</b> this read 778 until M3 loaded the table into arrays and found five stays whose monitor slope was a float NaN rather than a NULL — undefined because every reading carried the same offset, and invisible to a <code>IS NULL</code> count. <code>sql/06_vitals.sql</code> now writes both cases as NULL.</div></div>
 
     <div class="decision settled"><div class="k">D9</div><div class="q">Whether the feature SQL is duplicated in Python, as the gates were.</div><div class="rec"><b>Settled · No — properties and a sampled spot check instead.</b> Duplicating six gates cost forty lines and caught a whole class of ambiguity. Duplicating seventy aggregates would cost several hundred and mostly re-express the same arithmetic. Instead the table is checked by properties that must hold whatever the data says, plus a recomputation of 30 randomly chosen cells in plain Python, seeded so the sample is reproducible.</div></div>
 
@@ -921,7 +921,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </dl>
 </section>
 
-<footer>Bedline · Plan 02 · revision 3 · 16 Dec 2026 · source files: <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
+<footer>Bedline · Plan 02 · revision 4 · 16 Dec 2026 · source files: <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
 
 </main>
 </div>

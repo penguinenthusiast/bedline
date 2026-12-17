@@ -1,0 +1,315 @@
+{
+  "block_ablation": [
+    {
+      "columns": 72,
+      "cost_of_removing_days": 0.0,
+      "fitted_on": "all_blocks",
+      "mean_absolute_error_days": 1.8417
+    },
+    {
+      "columns": 62,
+      "cost_of_removing_days": 0.0331,
+      "fitted_on": "without_admission",
+      "mean_absolute_error_days": 1.8748
+    },
+    {
+      "columns": 36,
+      "cost_of_removing_days": 0.0437,
+      "fitted_on": "without_laboratory",
+      "mean_absolute_error_days": 1.8854
+    },
+    {
+      "columns": 54,
+      "cost_of_removing_days": 0.0741,
+      "fitted_on": "without_vital",
+      "mean_absolute_error_days": 1.9158
+    },
+    {
+      "columns": 67,
+      "cost_of_removing_days": 0.0031,
+      "fitted_on": "without_device",
+      "mean_absolute_error_days": 1.8448
+    },
+    {
+      "columns": 69,
+      "cost_of_removing_days": 0.0402,
+      "fitted_on": "without_intensity",
+      "mean_absolute_error_days": 1.8819
+    }
+  ],
+  "bootstrap": {
+    "ci_high_days": 0.1338,
+    "ci_low_days": 0.0314,
+    "draws": 2000,
+    "excludes_zero": true,
+    "gain_days": 0.0823,
+    "seed": 23
+  },
+  "contract": {
+    "features_fitted": 72,
+    "headline_metric": "mean_absolute_error_days",
+    "headline_variant": "gradient_boosting_log",
+    "label_transform": "log1p",
+    "variants_measured": 7
+  },
+  "feature_importance": [
+    {
+      "column": "distinct_labs_in_window",
+      "drop_in_log_mae": 0.0354
+    },
+    {
+      "column": "mean_heartrate",
+      "drop_in_log_mae": 0.0114
+    },
+    {
+      "column": "count_sao2",
+      "drop_in_log_mae": 0.0105
+    },
+    {
+      "column": "last_hgb",
+      "drop_in_log_mae": 0.007
+    },
+    {
+      "column": "last_heartrate",
+      "drop_in_log_mae": 0.0064
+    },
+    {
+      "column": "age_years",
+      "drop_in_log_mae": 0.0052
+    },
+    {
+      "column": "min_respiration",
+      "drop_in_log_mae": 0.005
+    },
+    {
+      "column": "max_heartrate",
+      "drop_in_log_mae": 0.005
+    }
+  ],
+  "fits_anything": true,
+  "generated_utc": "2026-12-17T06:18:13+00:00",
+  "headline": {
+    "baseline_mean_absolute_error_days": 1.924,
+    "folds": 5,
+    "folds_won": 5,
+    "gain_days": 0.0823,
+    "gain_hours": 1.98,
+    "gain_percent": 4.3,
+    "model_mean_absolute_error_days": 1.8417,
+    "stays": 1595,
+    "stays_closer_percent": 53.5
+  },
+  "hospital_holdout": {
+    "baseline_mae": 2.0,
+    "cut": "held_out_hospitals",
+    "fitted_on_stays": 1281,
+    "gain_days": 0.107,
+    "model_mae": 1.9,
+    "note": "the model never saw a stay from these hospitals",
+    "stays": 314
+  },
+  "intervals": [
+    {
+      "covered_on_the_tail": 7.1,
+      "delivered": 56.2,
+      "median_width_days": 2.99,
+      "method": "quantile_regression",
+      "promised": 80.0
+    },
+    {
+      "covered_on_the_tail": 13.3,
+      "delivered": 80.6,
+      "median_width_days": 4.57,
+      "method": "split_conformal",
+      "promised": 80.0
+    },
+    {
+      "covered_on_the_tail": 29.2,
+      "delivered": 90.0,
+      "median_width_days": 6.18,
+      "method": "split_conformal",
+      "promised": 90.0
+    }
+  ],
+  "length_slices": {
+    "cut_at_percentiles": [
+      25,
+      50,
+      75,
+      90
+    ],
+    "cut_values_days": [
+      0.5458,
+      1.1924,
+      2.8174,
+      5.7035
+    ],
+    "slices": [
+      {
+        "baseline_mae": 0.96,
+        "median_truth_days": 0.21,
+        "model_mae": 1.15,
+        "slice": "shortest_quarter",
+        "stays": 399,
+        "verdict": "model worse"
+      },
+      {
+        "baseline_mae": 0.32,
+        "median_truth_days": 0.86,
+        "model_mae": 0.75,
+        "slice": "second_quarter",
+        "stays": 399,
+        "verdict": "model worse"
+      },
+      {
+        "baseline_mae": 0.7,
+        "median_truth_days": 1.85,
+        "model_mae": 0.77,
+        "slice": "third_quarter",
+        "stays": 399,
+        "verdict": "model worse"
+      },
+      {
+        "baseline_mae": 2.72,
+        "median_truth_days": 3.81,
+        "model_mae": 1.97,
+        "slice": "p75_to_p90",
+        "stays": 239,
+        "verdict": "model better"
+      },
+      {
+        "baseline_mae": 10.25,
+        "median_truth_days": 8.77,
+        "model_mae": 8.84,
+        "slice": "longest_tenth",
+        "stays": 159,
+        "verdict": "model better"
+      }
+    ]
+  },
+  "milestone": "M3",
+  "other_cuts": [
+    {
+      "baseline_mae": 1.86,
+      "cut": "left_the_unit_alive",
+      "model_mae": 1.78,
+      "stays": 1518
+    },
+    {
+      "baseline_mae": 3.24,
+      "cut": "died_in_the_unit",
+      "model_mae": 3.07,
+      "stays": 77
+    }
+  ],
+  "per_fold": [
+    {
+      "baseline_mae": 2.0297,
+      "calibration_stays": 391,
+      "fitting_stays": 885,
+      "fold": 0,
+      "model_mae": 1.8917,
+      "test_stays": 319,
+      "training_stays": 1276
+    },
+    {
+      "baseline_mae": 1.6154,
+      "calibration_stays": 369,
+      "fitting_stays": 907,
+      "fold": 1,
+      "model_mae": 1.5331,
+      "test_stays": 319,
+      "training_stays": 1276
+    },
+    {
+      "baseline_mae": 1.8522,
+      "calibration_stays": 382,
+      "fitting_stays": 894,
+      "fold": 2,
+      "model_mae": 1.8008,
+      "test_stays": 319,
+      "training_stays": 1276
+    },
+    {
+      "baseline_mae": 2.2291,
+      "calibration_stays": 377,
+      "fitting_stays": 899,
+      "fold": 3,
+      "model_mae": 2.1062,
+      "test_stays": 319,
+      "training_stays": 1276
+    },
+    {
+      "baseline_mae": 1.8937,
+      "calibration_stays": 371,
+      "fitting_stays": 905,
+      "fold": 4,
+      "model_mae": 1.8768,
+      "test_stays": 319,
+      "training_stays": 1276
+    }
+  ],
+  "predictions_file": {
+    "committed": true,
+    "path": "data/features/predictions.csv",
+    "rows": 1595
+  },
+  "snapshot_id": "eicu-crd-demo-2.0",
+  "superseded_figures": [],
+  "tail": {
+    "rest_baseline_mae": 1.13,
+    "rest_model_mae": 1.15,
+    "rest_stays": 1482,
+    "tail_baseline_mae": 12.33,
+    "tail_model_mae": 10.88,
+    "tail_share": 7.1,
+    "tail_stays": 113,
+    "threshold_days": 7.0
+  },
+  "tail_classifier": {
+    "base_rate": 7.1,
+    "lift_over_base_rate": 3.4,
+    "positives": 113,
+    "precision_at_k": 23.9,
+    "question": "will this stay run more than 7 further days?",
+    "ranked_top_k": 113,
+    "roc_auc": 0.735
+  },
+  "variants": [
+    {
+      "mean_absolute_error_days": 1.924,
+      "variant": "median_baseline",
+      "vs_baseline": "baseline"
+    },
+    {
+      "mean_absolute_error_days": 2.2304,
+      "variant": "mean_baseline",
+      "vs_baseline": "worse"
+    },
+    {
+      "mean_absolute_error_days": 2.2048,
+      "variant": "ridge_raw",
+      "vs_baseline": "worse"
+    },
+    {
+      "mean_absolute_error_days": 2.2266,
+      "variant": "gradient_boosting_squared",
+      "vs_baseline": "worse"
+    },
+    {
+      "mean_absolute_error_days": 1.8764,
+      "variant": "ridge_log",
+      "vs_baseline": "better"
+    },
+    {
+      "mean_absolute_error_days": 1.858,
+      "variant": "gradient_boosting_absolute",
+      "vs_baseline": "better"
+    },
+    {
+      "mean_absolute_error_days": 1.8417,
+      "variant": "gradient_boosting_log",
+      "vs_baseline": "better"
+    }
+  ]
+}

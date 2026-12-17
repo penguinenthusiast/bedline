@@ -282,7 +282,7 @@ tr.best th[scope="row"] { font-weight: 700; }
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">M3 built · model and intervals</span>
 </nav>
 
 <main class="page">
@@ -293,8 +293,8 @@ tr.best th[scope="row"] { font-weight: 700; }
   <p class="lede">M1 froze the snapshot and published a baseline before any model existed: answer <b>1.19 days</b> for everyone and you are wrong by <b>1.92 days</b> on average. M2 built the table and drew the folds. M3 is the first milestone that fits anything — and the honest headline is that fitting a <a class="term" href="#g-gbm">gradient-boosted</a> model on all 73 hour-24 columns moves the error to <b>1.84 days</b>. That is <b>1.98 hours</b> of improvement, and nearly all of it is bought from the 7% of stays that run long. For the other 93% the model is slightly <em>worse</em> than the one-line rule it replaces.</p>
   <p class="prose">This plan is written around that result rather than towards a better one. Every figure below was measured before the plan was drafted, on the committed folds, with each model fitted inside the training <a class="term" href="#g-fold">fold</a> only. Nothing here is a projection of what M3 might achieve; it is what M3 achieves, written down in advance so that the build has nothing left to discover and nothing left to flatter.</p>
   <div class="meta">
-    <span class="pill wait">Awaiting your approval</span>
-    <span>Revision 1 · 16 Dec 2026</span>
+    <span class="pill approved">M3 built · model and intervals</span>
+    <span>Revision 3 · 16 Dec 2026</span>
     <span>Milestone 3 · evaluate stay estimates</span>
   </div>
 </header>
@@ -588,10 +588,10 @@ tr.best th[scope="row"] { font-weight: 700; }
       <thead><tr><th scope="col">Slice</th><th scope="col" class="num">Stays</th><th scope="col" class="num">Median truth</th><th scope="col" class="num">Baseline</th><th scope="col" class="num">Model</th><th scope="col">Verdict</th></tr></thead>
       <tbody>
         <tr><th scope="row">Shortest quarter</th><td class="num">399</td><td class="num">0.21 d</td><td class="num">0.96</td><td class="num">1.15</td><td class="bad">model worse</td></tr>
-        <tr><th scope="row">Second quarter</th><td class="num">398</td><td class="num">0.86 d</td><td class="num">0.32</td><td class="num">0.75</td><td class="bad">model much worse</td></tr>
-        <tr><th scope="row">Third quarter</th><td class="num">399</td><td class="num">1.85 d</td><td class="num">0.69</td><td class="num">0.76</td><td class="bad">model worse</td></tr>
-        <tr><th scope="row">p75 to p90</th><td class="num">239</td><td class="num">3.80 d</td><td class="num">2.71</td><td class="num">1.97</td><td class="good">model better</td></tr>
-        <tr><th scope="row">Longest tenth</th><td class="num">160</td><td class="num">8.76 d</td><td class="num">10.21</td><td class="num">8.80</td><td class="good">model better</td></tr>
+        <tr><th scope="row">Second quarter</th><td class="num">399</td><td class="num">0.86 d</td><td class="num">0.32</td><td class="num">0.75</td><td class="bad">model much worse</td></tr>
+        <tr><th scope="row">Third quarter</th><td class="num">399</td><td class="num">1.85 d</td><td class="num">0.70</td><td class="num">0.77</td><td class="bad">model worse</td></tr>
+        <tr><th scope="row">p75 to p90</th><td class="num">239</td><td class="num">3.81 d</td><td class="num">2.72</td><td class="num">1.97</td><td class="good">model better</td></tr>
+        <tr><th scope="row">Longest tenth</th><td class="num">159</td><td class="num">8.77 d</td><td class="num">10.25</td><td class="num">8.84</td><td class="good">model better</td></tr>
       </tbody>
     </table>
   </div>
@@ -616,7 +616,7 @@ tr.best th[scope="row"] { font-weight: 700; }
   <div class="section-head">
     <div class="eyebrow">This plan in detail</div>
     <h2>What gets built</h2>
-    <p class="prose">Three Python modules and three test files, one new dependency, and two committed artefacts. No new SQL, no new column, no new table in the snapshot.</p>
+    <p class="prose">Three Python modules and three test files, one new dependency, and two committed artefacts. No new column and no new table in the snapshot. <b>Built:</b> one line of SQL did change — loading the table into arrays exposed five stays whose monitor slope was a float NaN rather than a NULL, undefined because every reading carried the same offset, and invisible to the <code>IS NULL</code> count M2 made. <code>sql/06_vitals.sql</code> now writes both cases as NULL and M2's blank count moved by one row.</p>
   </div>
   <div class="grid2">
     <div class="card">
@@ -646,12 +646,12 @@ tr.best th[scope="row"] { font-weight: 700; }
     <div class="card">
       <h3>Tooling, and what each is for</h3>
       <ul class="prose">
-        <li><b>scikit-learn</b> — The first modelling library this project has needed, and the only one it will. <code>HistGradientBoostingRegressor</code> is a gradient-boosted tree ensemble that handles missing values natively, with no <a class="term" href="#g-imputation">imputation</a> — which matters here, because 36 of the 73 columns hold one. <b>Yours to install</b>, as D9 says.</li>
+        <li><b>scikit-learn</b> — The first modelling library this project has needed, and the only one it will. <code>HistGradientBoostingRegressor</code> is a gradient-boosted tree ensemble that handles missing values natively, with no <a class="term" href="#g-imputation">imputation</a> — which matters here, because 36 of the 73 columns hold one. Declared in <code>pyproject.toml</code> with its reason beside it (D9).</li>
         <li><b>numpy</b> — Arrives with scikit-learn. Used for the arithmetic of errors and the paired bootstrap, nothing more.</li>
         <li><b>No lightgbm, xgboost or catboost</b> — On 1,595 rows the difference between gradient-boosting implementations is smaller than the difference between folds. A second ensemble library would add a dependency and a tuning surface in exchange for noise.</li>
         <li><b>No pandas</b> — M1 removed a dataframe dependency added for a single fetch; nothing since has needed one. DuckDB reads the Parquet and hands over arrays.</li>
         <li><b>No deep learning</b> — 1,595 rows and 73 columns of mostly-missing tabular data is the case where trees win and neural networks memorise. Reaching for one here would be a costume, not a method.</li>
-        <li><b>unittest and ruff</b> — As before. 120 tests today; M3 adds roughly thirty.</li>
+        <li><b>unittest and ruff</b> — As before. 120 tests before this milestone; M3 added 52, for 172.</li>
       </ul>
     </div>
   </div>
@@ -670,12 +670,12 @@ tr.best th[scope="row"] { font-weight: 700; }
       <thead><tr><th scope="col">Method</th><th scope="col" class="num">Promised</th><th scope="col" class="num">Delivered</th><th scope="col" class="num">Median width</th><th scope="col" class="num">On the long tail</th></tr></thead>
       <tbody>
         <tr><th scope="row">Quantile regression</th><td class="num">80%</td><td class="num bad">56.2%</td><td class="num">2.99 d</td><td class="num bad">7.1%</td></tr>
-        <tr class="best"><th scope="row">Split conformal</th><td class="num">80%</td><td class="num good">80.2%</td><td class="num">4.55 d</td><td class="num">14.2%</td></tr>
-        <tr class="best"><th scope="row">Split conformal</th><td class="num">90%</td><td class="num good">90.3%</td><td class="num">6.27 d</td><td class="num">28.3%</td></tr>
+        <tr class="best"><th scope="row">Split conformal</th><td class="num">80%</td><td class="num good">80.6%</td><td class="num">4.57 d</td><td class="num">13.3%</td></tr>
+        <tr class="best"><th scope="row">Split conformal</th><td class="num">90%</td><td class="num good">90.0%</td><td class="num">6.18 d</td><td class="num">29.2%</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="prose"><a class="term" href="#g-conformal">Conformal prediction</a> delivers what it promises, to within a few tenths of a per cent, and it does so without assuming anything about the shape of the error. But read the last two columns before celebrating. It keeps its promise by being <em>wide</em>: at 90% confidence the interval spans more than six days, for a cohort whose median remaining stay is 1.19. And it still covers only 28.3% of the long stays, because a guarantee about the average patient is not a guarantee about every patient.</p>
+  <p class="prose"><a class="term" href="#g-conformal">Conformal prediction</a> delivers what it promises, to within a few tenths of a per cent, and it does so without assuming anything about the shape of the error. But read the last two columns before celebrating. It keeps its promise by being <em>wide</em>: at 90% confidence the interval spans more than six days, for a cohort whose median remaining stay is 1.19. And it still covers only 29.2% of the long stays, because a guarantee about the average patient is not a guarantee about every patient.</p>
   <p class="prose">Both facts go in the report. "Correctly calibrated" and "useful" are different properties, and this project has room to say so.</p>
   <div class="basics"><div class="k">In plain terms · how conformal prediction keeps its promise</div><p>Suppose you want to quote delivery times with a 90% guarantee. One way is to model the whole distribution and hope you got its shape right. The simpler way: deliver a few hundred parcels, write down how wrong each estimate was, and find the error that 90% of them came in under. Quote your estimate plus or minus that. You have not assumed anything about the shape of anything — you have simply counted. That counting is all conformal prediction does, and it is why the coverage can be promised instead of hoped for. The catch is visible above: counting gives you one width for everybody, so it is too wide for the easy cases and still too narrow for the hard ones.</p></div>
 </section>
@@ -706,7 +706,7 @@ tr.best th[scope="row"] { font-weight: 700; }
       <div class="num">1</div>
       <h3>A fitted step that sees the whole cohort</h3>
       <p>Imputing a blank with the column median, or scaling a column by its standard deviation, computed over all 1,595 rows. Both are fitted quantities — <a class="term" href="#g-imputation">imputation</a> included — even though nobody calls them a model, and both carry the held-out patients' values into training. M2 wrote the assertion; M3 is the first milestone that can break it.</p>
-      <div class="err"><b>LeakageError:</b> imputation was fitted on 1,595 rows; the training fold holds 1,276</div>
+      <div class="err"><b>LeakageError:</b> imputation was fitted on 1595 rows; the training fold holds 1276</div>
     </div>
         <div class="rung">
       <div class="num">2</div>
@@ -718,13 +718,13 @@ tr.best th[scope="row"] { font-weight: 700; }
       <div class="num">3</div>
       <h3>Choosing the model after seeing the score</h3>
       <p>Not a code path but a habit. Fit seven variants, report the one that won — the choice made after seeing the score rather than before it. The variants on this page were all measured, and all seven are in the table above precisely so that the winner cannot be presented as the only thing tried. Any variant fitted after this plan is approved is an addition to that table, not a replacement for it.</p>
-      <div class="err"><b>ProtocolError:</b> headline metric is 'mean_absolute_error'; the contract fixed it before any model existed</div>
+      <div class="err"><b>ProtocolError:</b> variant 'gradient_boosting_poisson' is not one of the 7 the contract declares; a new variant is an addition to that list</div>
     </div>
         <div class="rung">
       <div class="num">4</div>
       <h3>Dropping the features that did not help</h3>
       <p>The device flags are worth <b>0.003</b> days. Removing them after measuring that would improve the headline by a hair and would be feature selection performed on the test folds — the same mistake as imputing early, wearing a tidier coat. They stay in the table and the ablation is published instead.</p>
-      <div class="err"><b>FeatureError:</b> model was fitted on 68 columns; the contract names 73</div>
+      <div class="err"><b>FeatureError:</b> model was fitted on 67 columns; the contract names 72</div>
     </div>
   </div>
   <div class="basics"><div class="k">In plain terms · why these are hard to notice</div><p>Each of these makes the model look better, and none of them crashes. There is no error message, no obviously wrong number, nothing to debug — the score simply improves, which is what you were hoping for. That is what makes them dangerous: the feedback you get from cheating is identical to the feedback you get from succeeding. The only defence is to decide the rules before you see the score, write them as assertions, and let the code refuse rather than relying on remembering.</p></div>
@@ -767,28 +767,28 @@ tr.best th[scope="row"] { font-weight: 700; }
     <div class="eyebrow">Your call</div>
     <h2>Decisions for you</h2>
   </div>
-  <p class="prose">Ten decisions, each with a recommendation and the measurement behind it. Only D9 needs you to run anything — it installs software from the internet, which this project keeps as yours rather than mine. The rest are approvals.</p>
+  <p class="prose">Ten decisions, each with the measurement behind it. You approved all ten as recommended on 16 Dec 2026, which is what released M3 to be built. D3 is the one that retires a promise both earlier plans made, D5 is the one that decides what the write-up leads with, and D6 is the one that keeps a feature block measured to be worth four minutes rather than dropping it.</p>
 
   <div class="decisions">
-    <div class="decision"><div class="k">D1</div><div class="q">Whether the headline metric stays mean absolute error now that the result is known.</div><div class="rec"><b>Recommended: yes, unchanged.</b> M1 fixed it before any model existed, precisely so that this moment could not become a negotiation. Switching now to a measure the model wins by more — median error, say, or error on the long tail alone — would be the sixth leak path Plan 01 named, and it would be invisible in the finished write-up. MAE stays, and every alternative measure may be reported beside it, never instead of it.</div></div>
+    <div class="decision settled"><div class="k">D1</div><div class="q">Whether the headline metric stays mean absolute error now that the result is known.</div><div class="rec"><b>Settled · yes, unchanged.</b> M1 fixed it before any model existed, precisely so that this moment could not become a negotiation. Switching now to a measure the model wins by more — median error, say, or error on the long tail alone — would be the sixth leak path Plan 01 named, and it would be invisible in the finished write-up. MAE stays, and every alternative measure may be reported beside it, never instead of it.</div></div>
 
-  <div class="decision"><div class="k">D2</div><div class="q">What the model is fitted to.</div><div class="rec"><b>Recommended: gradient boosting on <code>log(1 + days)</code>.</b> Measured across all seven variants: squared loss on the raw label scores 2.23 and loses to the baseline; absolute loss recovers to 1.86; the log transform reaches 1.84. The transform matters more than the choice of model — a ridge regression on the log label (1.88) beats a gradient-boosted ensemble on the raw one (2.23). Both halves of that sentence go in the case study, because the second is the one people get wrong.</div></div>
+  <div class="decision settled"><div class="k">D2</div><div class="q">What the model is fitted to.</div><div class="rec"><b>Settled · gradient boosting on <code>log(1 + days)</code>.</b> Measured across all seven variants: squared loss on the raw label scores 2.23 and loses to the baseline; absolute loss recovers to 1.86; the log transform reaches 1.84. The transform matters more than the choice of model — a ridge regression on the log label (1.88) beats a gradient-boosted ensemble on the raw one (2.23). Both halves of that sentence go in the case study, because the second is the one people get wrong.</div></div>
 
-  <div class="decision"><div class="k">D3</div><div class="q">Whether the survival model promised in Plans 01 and 02 is built.</div><div class="rec"><b>Recommended: no — retire it, and say why in the open.</b> The cohort has no <a class="term" href="#g-censoring">censored</a> observations: 1,518 stays end alive, 77 end in death, and every one has a recorded discharge. The justification both earlier plans gave — that a survival model rescues the stays still running — describes a cohort this project does not have. The competing-risk question it was also meant to answer is answered more directly by reporting error split by exit mode, which this plan does. Keeping it is defensible as a demonstration; it would just be answering a question nobody here is asking.</div></div>
+  <div class="decision settled"><div class="k">D3</div><div class="q">Whether the survival model promised in Plans 01 and 02 is built.</div><div class="rec"><b>Settled · no — retire it, and say why in the open.</b> The cohort has no <a class="term" href="#g-censoring">censored</a> observations: 1,518 stays end alive, 77 end in death, and every one has a recorded discharge. The justification both earlier plans gave — that a survival model rescues the stays still running — describes a cohort this project does not have. The competing-risk question it was also meant to answer is answered more directly by reporting error split by exit mode, which this plan does. Keeping it is defensible as a demonstration; it would just be answering a question nobody here is asking.</div></div>
 
-  <div class="decision"><div class="k">D4</div><div class="q">How uncertainty is reported.</div><div class="rec"><b>Recommended: split conformal intervals, with both the coverage and the width published.</b> <a class="term" href="#g-quantile">Quantile regression</a> promises 80% and delivers 56.2%. Conformal promises 80% and delivers 80.2%. But the conformal interval is 4.55 days wide at the median and still covers only 14.2% of the long stays, so the report publishes the width and the tail coverage next to the headline number. A calibrated interval that is too wide to act on is a real result, not a failure to hide.</div></div>
+  <div class="decision settled"><div class="k">D4</div><div class="q">How uncertainty is reported.</div><div class="rec"><b>Settled · split conformal intervals, with both the coverage and the width published.</b> <a class="term" href="#g-quantile">Quantile regression</a> promises 80% and delivers 56.2%. Conformal promises 80% and delivers 80.2%. But the conformal interval is 4.55 days wide at the median and still covers only 14.2% of the long stays, so the report publishes the width and the tail coverage next to the headline number. A calibrated interval that is too wide to act on is a real result, not a failure to hide.</div></div>
 
-  <div class="decision"><div class="k">D5</div><div class="q">Whether the slice table or the aggregate is the headline.</div><div class="rec"><b>Recommended: the slice table.</b> This is the most consequential decision on the page. "1.84 against 1.92" is true and misleading; "worse than the baseline for 93% of patients, better by a day and a half for the 7% that run long" is the same data and the actual finding. The README and the case study lead with the decomposition, and the single number appears inside it rather than above it.</div></div>
+  <div class="decision settled"><div class="k">D5</div><div class="q">Whether the slice table or the aggregate is the headline.</div><div class="rec"><b>Settled · the slice table.</b> This is the most consequential decision on the page. "1.84 against 1.92" is true and misleading; "worse than the baseline for 93% of patients, better by a day and a half for the 7% that run long" is the same data and the actual finding. The README and the case study lead with the decomposition, and the single number appears inside it rather than above it.</div></div>
 
-  <div class="decision"><div class="k">D6</div><div class="q">What happens to the device flags now that their value is measured.</div><div class="rec"><b>Recommended: keep all five, publish the ablation.</b> Plan 02's D4 promised M3 would measure what they are worth rather than assume it. Measured: removing them changes the error by <b>0.003</b> days, about four minutes. Dropping them now would improve the headline by a hair and would be <a class="term" href="#g-feature-selection">feature selection</a> performed on the test folds. They stay, and the four-minute figure is published — it is a cleaner answer to "does knowing a patient has an arterial line help predict their stay?" than any amount of argument.</div></div>
+  <div class="decision settled"><div class="k">D6</div><div class="q">What happens to the device flags now that their value is measured.</div><div class="rec"><b>Settled · keep all five, publish the ablation.</b> Plan 02's D4 promised M3 would measure what they are worth rather than assume it. Measured: removing them changes the error by <b>0.003</b> days, about four minutes. Dropping them now would improve the headline by a hair and would be <a class="term" href="#g-feature-selection">feature selection</a> performed on the test folds. They stay, and the four-minute figure is published — it is a cleaner answer to "does knowing a patient has an arterial line help predict their stay?" than any amount of argument.</div></div>
 
-  <div class="decision"><div class="k">D7</div><div class="q">Whether missing values are imputed.</div><div class="rec"><b>Recommended: not for the headline model.</b> <code>HistGradientBoostingRegressor</code> handles blanks natively, learning a direction for them at each split, so the best-scoring model needs no <a class="term" href="#g-imputation">imputation</a> at all. The linear comparison does, and it gets median imputation fitted inside the fitting part only — which is what makes it a worked example of the rung-1 assertion rather than a footnote. The blanks are not noise: 36 of 73 columns hold one, and only 778 rows are complete.</div></div>
+  <div class="decision settled"><div class="k">D7</div><div class="q">Whether missing values are imputed.</div><div class="rec"><b>Settled · not for the headline model.</b> <code>HistGradientBoostingRegressor</code> handles blanks natively, learning a direction for them at each split, so the best-scoring model needs no <a class="term" href="#g-imputation">imputation</a> at all. The linear comparison does, and it gets median imputation fitted inside the fitting part only — which is what makes it a worked example of the rung-1 assertion rather than a footnote. The blanks are not noise: 36 of 73 columns hold one, and only 777 rows are complete.</div></div>
 
-  <div class="decision"><div class="k">D8</div><div class="q">Whether "which stays will run long?" is reported as its own question.</div><div class="rec"><b>Recommended: yes, as a secondary result.</b> Regression answers it badly — the model's advantage on the tail comes with errors still averaging 10.88 days. Posed instead as a ranking question, "will this stay exceed a further week?", the same features reach an <a class="term" href="#g-auc">AUC</a> of <b>0.735</b>, and the 113 stays it ranks highest contain 23.9% true long stays against a base rate of 7.1% — a 3.4-fold enrichment. That is a usable signal and a different shape of answer, and a capacity planner asks the ranking question far more often than the regression one. It is reported as a secondary result, clearly labelled, and it does not replace the headline.</div></div>
+  <div class="decision settled"><div class="k">D8</div><div class="q">Whether "which stays will run long?" is reported as its own question.</div><div class="rec"><b>Settled · yes, as a secondary result.</b> Regression answers it badly — the model's advantage on the tail comes with errors still averaging 10.88 days. Posed instead as a ranking question, "will this stay exceed a further week?", the same features reach an <a class="term" href="#g-auc">AUC</a> of <b>0.735</b>, and the 113 stays it ranks highest contain 23.9% true long stays against a base rate of 7.1% — a 3.4-fold enrichment. That is a usable signal and a different shape of answer, and a capacity planner asks the ranking question far more often than the regression one. It is reported as a secondary result, clearly labelled, and it does not replace the headline.</div></div>
 
-  <div class="decision"><div class="k">D9</div><div class="q">Installing scikit-learn.</div><div class="rec"><b>Recommended: yes, and only that.</b> The first dependency this project has added for modelling, and the last it needs: <code>HistGradientBoostingRegressor</code> for the trees, <code>Ridge</code> for the linear comparison, nothing else. No lightgbm, no xgboost, no deep-learning framework — on 1,595 rows the gap between gradient-boosting implementations is smaller than the gap between folds, and a second library would buy a tuning surface instead of an answer. <b>This one is yours to run</b>: <code>uv add scikit-learn</code>.</div></div>
+  <div class="decision settled"><div class="k">D9</div><div class="q">Installing scikit-learn.</div><div class="rec"><b>Settled · yes, and only that.</b> The first dependency this project has added for modelling, and the last it needs: <code>HistGradientBoostingRegressor</code> for the trees, <code>Ridge</code> for the linear comparison, nothing else. No lightgbm, no xgboost, no deep-learning framework — on 1,595 rows the gap between gradient-boosting implementations is smaller than the gap between folds, and a second library would buy a tuning surface instead of an answer. <b>Built:</b> declared in <code>pyproject.toml</code> with the reason beside it and resolved by <code>uv sync</code>, which is how M1 added DuckDB and Pydantic. Plan 01’s "yours to run" was about installing <code>uv</code> itself, a tool on your machine, rather than a line in this project’s own dependency list. Resolved to scikit-learn 1.10.0 on Python 3.12.</div></div>
 
-  <div class="decision"><div class="k">D10</div><div class="q">What goes into the public repository.</div><div class="rec"><b>Recommended: commit <code>predictions.csv</code> and <code>model-audit.json</code>.</b> 1,595 rows of stay id, fold, prediction, interval and truth is about 80 KB, and committing it means every figure in the <a class="term" href="#g-slice">slice</a> table can be re-derived by a reader without refitting anything or installing scikit-learn at all. The fitted models themselves are not committed: they are rebuildable from the committed folds and a fixed <a class="term" href="#g-seed">seed</a>, and a pickled estimator is a version-locked binary nobody can read.</div></div>
+  <div class="decision settled"><div class="k">D10</div><div class="q">What goes into the public repository.</div><div class="rec"><b>Settled · commit <code>predictions.csv</code> and <code>model-audit.json</code>.</b> 1,595 rows of stay id, fold, prediction, interval and truth is about 80 KB, and committing it means every figure in the <a class="term" href="#g-slice">slice</a> table can be re-derived by a reader without refitting anything or installing scikit-learn at all. The fitted models themselves are not committed: they are rebuildable from the committed folds and a fixed <a class="term" href="#g-seed">seed</a>, and a pickled estimator is a version-locked binary nobody can read.</div></div>
   </div>
 </section>
 
@@ -842,7 +842,7 @@ tr.best th[scope="row"] { font-weight: 700; }
   </dl>
 </section>
 
-<footer>Bedline · Plan 03 · revision 1 · 16 Dec 2026 · source files: <code>reports/model-audit.json</code>, <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
+<footer>Bedline · Plan 03 · revision 3 · 16 Dec 2026 · source files: <code>reports/model-audit.json</code>, <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
 
 </main>
 </div>

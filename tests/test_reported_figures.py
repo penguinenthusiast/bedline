@@ -5,8 +5,8 @@ the hard way: figures computed in code stayed correct, figures typed into
 README files and case studies drifted away from them. Bedline starts with the
 check rather than retrofitting it.
 
-reports/cohort-audit.json and reports/feature-audit.json are together the
-single source for every quantity. Two checks run in opposite directions:
+reports/cohort-audit.json, reports/feature-audit.json and
+reports/model-audit.json are together the single source for every quantity. Two checks run in opposite directions:
 
   * every published figure must appear in the prose, formatted as published;
   * every grouped number in the prose (1,234 and larger) must be a figure the
@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from bedline import audit, coverage
+from bedline import audit, coverage, evaluate
 
 REPO_ROOT = audit.REPO_ROOT
 README = REPO_ROOT / "README.md"
@@ -37,7 +37,7 @@ PLANS_DIR = REPO_ROOT / "docs" / "plans"
 #: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
 #: pills agree, so a plan cannot be marked built while its figures go unchecked,
 #: and cannot be quietly exempted while claiming to be finished.
-PENDING_PLANS: set[str] = {"plan-03-evaluate-stay-estimates.html"}
+PENDING_PLANS: set[str] = set()
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
@@ -46,6 +46,8 @@ PILL_VOCABULARY = (
     "M1 built · cohort audited",
     "Approved · M2 in progress",
     "M2 built · features and folds",
+    "Approved · M3 in progress",
+    "M3 built · model and intervals",
 )
 
 #: Numbers that are allowed in prose without being audit figures: calendar
@@ -106,13 +108,39 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("features.pre_admission_sensitivity.rows_before_unit_admission", "{:,}", ("plan",)),
     ("features.pre_admission_sensitivity.share_predating_this_hospital_stay", "{:.1f}", ("plan",)),
     ("features.pre_admission_sensitivity.earliest_offset_days", "{:.1f}", ("plan",)),
+    # M3. The headline figure is published with the decomposition that
+    # qualifies it, never on its own -- D5 is a decision about the write-up as
+    # much as about the report, and these pairs are how it is enforced.
+    ("model.headline.model_mean_absolute_error_days", "{:.2f}", ("readme", "plan")),
+    ("model.headline.baseline_mean_absolute_error_days", "{:.2f}", ("readme", "plan")),
+    ("model.headline.gain_hours", "{:.2f}", ("readme", "plan")),
+    ("model.headline.gain_percent", "{:.1f}", ("readme", "plan")),
+    ("model.headline.stays_closer_percent", "{:.1f}", ("readme", "plan")),
+    ("model.headline.folds_won", "{:d}", ("plan",)),
+    ("model.tail.tail_stays", "{:d}", ("readme", "plan")),
+    ("model.tail.tail_share", "{:.1f}", ("plan",)),
+    ("model.tail.tail_baseline_mae", "{:.2f}", ("readme", "plan")),
+    ("model.tail.tail_model_mae", "{:.2f}", ("readme", "plan")),
+    ("model.tail.rest_stays", "{:,}", ("readme", "plan")),
+    ("model.hospital_holdout.stays", "{:d}", ("plan",)),
+    ("model.hospital_holdout.baseline_mae", "{:.2f}", ("plan",)),
+    ("model.hospital_holdout.model_mae", "{:.2f}", ("plan",)),
+    ("model.tail_classifier.roc_auc", "{:.3f}", ("readme", "plan")),
+    ("model.tail_classifier.precision_at_k", "{:.1f}", ("plan",)),
+    ("model.tail_classifier.base_rate", "{:.1f}", ("plan",)),
+    ("model.tail_classifier.lift_over_base_rate", "{:.1f}", ("plan",)),
 )
 
 
 def reports() -> dict[str, Any]:
-    """Both audits as one tree. M1 figures keep their paths; M2 figures sit
-    under `features`, so a path says which milestone produced the number."""
-    return {**audit.load_report(), "features": coverage.load_report()}
+    """Every audit as one tree. M1 figures keep their paths; M2 figures sit
+    under `features` and M3 figures under `model`, so a path says which
+    milestone produced the number."""
+    return {
+        **audit.load_report(),
+        "features": coverage.load_report(),
+        "model": evaluate.load_report(),
+    }
 
 
 def plans() -> list[Path]:

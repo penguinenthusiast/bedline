@@ -1,14 +1,18 @@
 # Bedline
 
 **Remaining ICU stay at hour 24, and an explicitly simulated bed-demand
-planner.** Milestone 1 fits nothing: it freezes a public critical-care
-snapshot, writes down what a model may know at the prediction moment, and
-counts how many stays each eligibility rule removes.
+planner.** It freezes a public critical-care snapshot, writes down what a model
+may know at the prediction moment, counts how many stays each eligibility rule
+removes — and then publishes where the resulting model loses, which is most of
+the ward.
 
-Status: **M2 built.** The cohort is frozen, the feature table is built, and
-the evaluation folds are drawn. Nothing is fitted yet. See
-[Plan 01](docs/plans/plan-01-hour-24-boundary-audit.html) for the cohort and
-[Plan 02](docs/plans/plan-02-feature-table.html) for the table.
+Status: **M3 built.** The cohort is frozen, the feature table is built, the
+folds are drawn, and the model is fitted inside them. It beats the baseline by
+two hours and is worse than it for most patients — see below, which is the
+order those two facts belong in. See
+[Plan 01](docs/plans/plan-01-hour-24-boundary-audit.html) for the cohort,
+[Plan 02](docs/plans/plan-02-feature-table.html) for the table and
+[Plan 03](docs/plans/plan-03-evaluate-stay-estimates.html) for the model.
 
 ---
 
@@ -78,7 +82,7 @@ number — an arterial line at 18.4% of stays, an intracranial probe at 0.4% —
 become presence flags. A flag is true only if the device reported *inside the
 window*: one inserted on day three says nothing about the patient on day one.
 
-Nothing is filled in. **778** of the 1,595 rows have no blank at all; the rest
+Nothing is filled in. **777** of the 1,595 rows have no blank at all; the rest
 keep theirs, because choosing a replacement value is a fitted step and fitted
 steps belong inside a training fold, in M3.
 
@@ -88,12 +92,55 @@ patient, 319 stays each. A second, stricter split holds out whole hospitals,
 and the ten patients seen at more than one hospital are removed from the
 held-out side rather than waved away.
 
+## What M3 found
+
+Gradient boosting on the log of the label, fitted inside each training fold,
+reaches **1.84 days** of mean absolute error against the median baseline's
+**1.92**. That is a gain of **1.98 hours**, or **4.3%**, and it is real: the
+model wins in all five folds and a paired bootstrap puts the improvement
+between 0.03 and 0.13 days with 95% confidence.
+
+It is also, read alone, misleading. Per stay the contest is close to a coin
+toss — the model is nearer the truth on **53.5%** of them — and split by how
+long the stay actually ran, it loses on the three slices holding three quarters
+of the patients:
+
+| Slice | Stays | Baseline | Model | |
+| --- | ---: | ---: | ---: | --- |
+| Shortest quarter | 399 | 0.96 | 1.15 | model worse |
+| Second quarter | 399 | 0.32 | 0.75 | model worse |
+| Third quarter | 399 | 0.70 | 0.77 | model worse |
+| p75 to p90 | 239 | 2.72 | 1.97 | model better |
+| Longest tenth | 159 | 10.25 | 8.84 | model better |
+
+Cut where a capacity planner would cut it — a stay running more than a further
+week — the picture is starker. On those **113** stays the baseline is wrong by
+**12.33** days and the model by **10.88**. On the other **1,482** the baseline
+is wrong by 1.13 days and the model by 1.15. **The model is slightly worse for
+93% of patients and buys the entire headline from the other 7%.** That
+sentence, not the first one, is the finding.
+
+Two results sit beside it. Fitted without ever seeing 36 of the 186 hospitals,
+the gain survives on those unseen sites, so the model has not quietly learned
+which hospital discharges quickly. And asked the ranking question instead —
+*will this stay run more than a further week?* — the same features reach an
+AUC of **0.735**, and the 113 stays ranked highest hold 23.9% true long stays
+against a 7.1% base rate. A usable signal, and a different shape of answer.
+
+The estimate ships with an interval, and the interval was measured rather than
+assumed. Quantile regression promises 80% coverage and delivers 56.2%. Split
+conformal promises 80% and delivers 80.6% — but it keeps that promise by being
+4.57 days wide, for a cohort whose median remaining stay is 1.19 days. Both
+numbers are published. "Correctly calibrated" and "useful" are different
+properties.
+
 ## Reproducing it
 
 ```bash
 uv run bedline snapshot     # fetch the five tables, verify against PhysioNet
 uv run bedline audit        # rebuild reports/cohort-audit.json
 uv run bedline features     # build the table, the labels and the folds
+uv run bedline model        # fit inside the folds, write the model audit
 uv run python -m unittest discover -s tests
 ```
 
@@ -116,15 +163,19 @@ build their own rows and always run.
 | `src/bedline/features.py` | Builds it, refuses it if it is the wrong shape, writes it |
 | `src/bedline/splits.py` | The folds, and the hospital-held-out split |
 | `src/bedline/coverage.py` | The feature audit |
+| `src/bedline/model.py` | The seven variants, each fitted inside one fold |
+| `src/bedline/conformal.py` | The interval, and the two ways of faking its coverage |
+| `src/bedline/evaluate.py` | The slice report — the headline, as D5 has it |
 | `data/features/folds.csv` | Which patient landed in which fold — a result, so it is committed |
-| `reports/cohort-audit.json`, `reports/feature-audit.json` | Every figure this project quotes |
+| `data/features/predictions.csv` | One row per stay: truth, baseline, prediction, interval |
+| `reports/*.json` | Every figure this project quotes, one file per milestone |
 | `docs/prediction-contract.md` | The contract in prose |
 | `docs/data-source.md` | Why this snapshot, what the alternatives cost |
 
 ## How the figures stay honest
 
-Every number above comes from `reports/cohort-audit.json` or
-`reports/feature-audit.json`.
+Every number above comes from `reports/cohort-audit.json`,
+`reports/feature-audit.json` or `reports/model-audit.json`.
 `tests/test_reported_figures.py` reads this README and the plans back and fails
 in both directions: a published figure that does not appear in the prose, and
 a number in the prose that the audit report does not hold. Adding a figure to
@@ -132,7 +183,10 @@ a sentence without adding it to the audit is itself a failure.
 
 ## What this is not
 
-Not a forecast for any real ward, unit or day. The occupancy model arriving in
+Not a forecast for any real ward, unit or day. Not a clinical decision aid: a
+model that is worse than a one-line rule for 93% of patients has no business at
+a bedside, and the slice table above is published precisely so that nobody has
+to take the headline on trust. The occupancy model arriving in
 M4 is a discrete-event simulation whose arrival and service assumptions are
 chosen by hand; it answers what a set of assumptions implies, not what a
 hospital will experience. Not clinical advice.

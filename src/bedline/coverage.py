@@ -51,6 +51,18 @@ SUPERSEDED_FIGURES: tuple[dict[str, str], ...] = (
             "share is 314 of 1,595 rather than 320."
         ),
     },
+    {
+        "figure": "778",
+        "where": "Plan 02, D8 and the README: rows with no blank at all",
+        "corrected_to": "777",
+        "why": (
+            "Found in M3, not in M2. REGR_SLOPE returns a float NaN rather than NULL when "
+            "every reading of a signal carries the same offset, so the slope was undefined "
+            "for five stays and the IS NULL count could not see it. sql/06_vitals.sql now "
+            "writes both the one-reading case and the one-offset case as NULL, and the "
+            "blank count moved by one row."
+        ),
+    },
 )
 
 

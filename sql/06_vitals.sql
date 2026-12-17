@@ -39,9 +39,18 @@ SELECT
     MIN(w.value)                                       AS min_value,
     MAX(w.value)                                       AS max_value,
     AVG(w.value)                                       AS mean_value,
-    -- A slope needs two distinct times; with one reading regr_slope is NULL,
+    -- A slope needs two DISTINCT times. With one reading regr_slope is NULL,
     -- which is the honest answer rather than a zero that reads as "flat".
-    REGR_SLOPE(w.value, w.offset_minutes) * 60         AS slope_per_hour
+    -- With several readings that all carry the same offset the regression is
+    -- 0/0 and DuckDB returns a float NaN instead -- a value that passes
+    -- IS NULL and reads as a number everywhere downstream. Five stays in this
+    -- cohort are in that position, and M2's blank count missed all five until
+    -- M3 loaded the table into arrays and found them. Both cases say the same
+    -- thing, that the slope is undefined, so both are written NULL.
+    CASE
+        WHEN isnan(REGR_SLOPE(w.value, w.offset_minutes)) THEN NULL
+        ELSE REGR_SLOPE(w.value, w.offset_minutes) * 60
+    END                                                AS slope_per_hour
 FROM vital_window w
 GROUP BY w.stay_id, w.signal;
 

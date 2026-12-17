@@ -1,11 +1,11 @@
-"""Three commands: fetch the snapshot, rebuild the audit, build the features."""
+"""Four commands: fetch the snapshot, audit the cohort, build the features, fit."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 
-from bedline import audit, coverage, snapshot
+from bedline import audit, coverage, evaluate, snapshot
 from bedline.contract import ContractError
 
 
@@ -124,13 +124,84 @@ def _cmd_features(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_model(args: argparse.Namespace) -> int:
+    report = evaluate.build_report()
+    if not args.dry_run:
+        path = evaluate.write_report(report)
+        print(f"wrote {path.relative_to(snapshot.REPO_ROOT)}")
+        print(f"wrote {report['predictions_file']['path']}\n")
+
+    head = report["headline"]
+    boot = report["bootstrap"]
+    print(
+        f"Headline   {head['model_mean_absolute_error_days']:.4f} d against the baseline's "
+        f"{head['baseline_mean_absolute_error_days']:.4f} — a gain of {head['gain_days']:.4f} d "
+        f"({head['gain_hours']:.2f} h, {head['gain_percent']}%)"
+    )
+    print(
+        f"           won in {head['folds_won']} of {head['folds']} folds; "
+        f"95% CI [{boot['ci_low_days']:.4f}, {boot['ci_high_days']:.4f}] excludes zero"
+    )
+    print(
+        f"           and yet only {head['stays_closer_percent']}% of stays are closer. "
+        "Read the slices, not this line."
+    )
+
+    print("\nWhere the gain comes from")
+    print(f"  {'slice':<18s} {'stays':>6} {'truth':>7} {'base':>7} {'model':>7}  verdict")
+    for row in report["length_slices"]["slices"]:
+        print(
+            f"  {row['slice']:<18s} {row['stays']:>6,} {row['median_truth_days']:>7.2f} "
+            f"{row['baseline_mae']:>7.2f} {row['model_mae']:>7.2f}  {row['verdict']}"
+        )
+    tail = report["tail"]
+    print(
+        f"\n  Over {tail['threshold_days']:.0f} further days: {tail['tail_stays']} stays "
+        f"({tail['tail_share']}%), {tail['tail_baseline_mae']:.2f} → {tail['tail_model_mae']:.2f}"
+    )
+    print(
+        f"  The other {tail['rest_stays']:,}: {tail['rest_baseline_mae']:.2f} → "
+        f"{tail['rest_model_mae']:.2f}. The headline is bought from the "
+        f"{tail['tail_share']}%."
+    )
+
+    held = report["hospital_holdout"]
+    print(
+        f"\nUnseen sites {held['stays']} stays the model never trained near: "
+        f"{held['baseline_mae']:.2f} → {held['model_mae']:.2f}, gain {held['gain_days']:.3f} d"
+    )
+
+    print("\nSaying how unsure it is")
+    for row in report["intervals"]:
+        print(
+            f"  {row['method']:<22s} promised {row['promised']:>5.1f}% · "
+            f"delivered {row['delivered']:>5.1f}% · median width "
+            f"{row['median_width_days']:>4.2f} d · on the tail {row['covered_on_the_tail']:>5.1f}%"
+        )
+
+    device = next(r for r in report["block_ablation"] if r["fitted_on"] == "without_device")
+    print(
+        f"\nAblation   removing the device flags costs "
+        f"{device['cost_of_removing_days']:.4f} d — about "
+        f"{device['cost_of_removing_days'] * 24 * 60:.0f} minutes. They stay (D6)."
+    )
+    rank = report["tail_classifier"]
+    print(
+        f'Ranking    "{rank["question"]}" reaches AUC {rank["roc_auc"]}; the top '
+        f"{rank['ranked_top_k']} hold {rank['precision_at_k']}% true long stays against a "
+        f"{rank['base_rate']}% base rate ({rank['lift_over_base_rate']}x)"
+    )
+    return 0
+
+
 def _rel(path: str) -> str:
     return path
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="bedline", description="Remaining ICU stay at hour 24. Nothing is fitted before M3."
+        prog="bedline",
+        description="Remaining ICU stay at hour 24, and where the estimate loses.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -148,6 +219,10 @@ def main(argv: list[str] | None = None) -> int:
     feat = sub.add_parser("features", help="build the feature table, the labels and the folds")
     feat.add_argument("--dry-run", action="store_true", help="print, write nothing")
     feat.set_defaults(func=_cmd_features)
+
+    mod = sub.add_parser("model", help="fit inside each fold and write the model audit")
+    mod.add_argument("--dry-run", action="store_true", help="print, do not write the report")
+    mod.set_defaults(func=_cmd_model)
 
     args = parser.parse_args(argv)
     try:

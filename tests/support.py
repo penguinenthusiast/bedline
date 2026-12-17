@@ -10,13 +10,24 @@ from __future__ import annotations
 
 import unittest
 
-from bedline import snapshot
+from bedline import features, snapshot
 
 SNAPSHOT_HINT = "snapshot not fetched; run `uv run bedline snapshot` to include this test"
+FEATURES_HINT = "feature table not built; run `uv run bedline features` to include this test"
 
 
 def requires_snapshot(test: object) -> object:
     return unittest.skipUnless(snapshot.is_present(), SNAPSHOT_HINT)(test)
+
+
+def requires_features(test: object) -> object:
+    """M3 reads the built feature table, which D9 keeps out of the repository.
+
+    The folds and the predictions ARE committed, so a fresh clone can check the
+    reported figures against the audit; it just cannot refit anything.
+    """
+    present = features.FEATURES_PATH.exists() and features.LABELS_PATH.exists()
+    return unittest.skipUnless(present, FEATURES_HINT)(test)
 
 
 def stay(**overrides: object) -> dict[str, str]:

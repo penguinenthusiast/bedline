@@ -224,6 +224,69 @@ LABEL_COLUMN = "remaining_stay_days"
 
 
 # ---------------------------------------------------------------------------
+# M3, the model. Plan 03 decides each of these from a measurement taken before
+# the plan was written, so that none of them could be chosen after seeing a
+# score. The decision number is named beside each, and the figure that settled
+# it is in reports/model-audit.json.
+# ---------------------------------------------------------------------------
+
+#: D2. Every variant that was measured, in the order Plan 03's table prints
+#: them. Two of the seven lose to the baseline and both are published. A
+#: variant tried later is an ADDITION to this tuple, never a replacement for
+#: it -- that is rung 3 of the M3 leak ladder, and the reason the tuple exists
+#: rather than a single name.
+VARIANTS: tuple[str, ...] = (
+    "median_baseline",
+    "mean_baseline",
+    "ridge_raw",
+    "gradient_boosting_squared",
+    "ridge_log",
+    "gradient_boosting_absolute",
+    "gradient_boosting_log",
+)
+
+#: D2. The variant the headline is reported from. Fixed here before M3 ran,
+#: and the only one assert_headline_variant will accept.
+HEADLINE_VARIANT = "gradient_boosting_log"
+
+#: D2. The transform the two "log" variants are fitted through. log1p rather
+#: than log because the label can be a fraction of a day: gate G3 admits a
+#: stay that ends one minute after the prediction, whose label is 1/1440.
+LABEL_TRANSFORM = "log1p"
+
+#: The estimator's seed. Trees are deterministic given it, so a rerun that
+#: moved a figure would mean the data moved, not the shuffle.
+MODEL_SEED = 0
+
+#: D4. Split conformal calibration takes this share of the TRAINING fold's
+#: patients. Of patients and not of rows, because a patient holding two stays
+#: has to land wholly on one side or the calibration sees its own fitting set.
+CALIBRATION_SHARE = 0.30
+CALIBRATION_SEED = 11
+
+#: D4. The levels the interval is published at. Both are reported with their
+#: measured coverage, their median width and their coverage on the long tail,
+#: because a calibrated interval too wide to act on is a result and not a
+#: failure to hide.
+CONFORMAL_LEVELS: tuple[float, ...] = (0.80, 0.90)
+
+#: D8. The secondary question: will this stay run more than a further week?
+#: Reported as a ranking, where the same features are usable, rather than as
+#: the regression, where they are not.
+TAIL_THRESHOLD_DAYS = 7.0
+
+#: D5. Where the slice table cuts: the label's quartiles, plus its 90th
+#: percentile so the long tail is visible apart from the top quarter.
+SLICE_PERCENTILES: tuple[int, ...] = (25, 50, 75, 90)
+
+#: The paired bootstrap behind the confidence interval on the gain. Paired,
+#: because the two methods are scored on the same stays and the question is
+#: whether the DIFFERENCE excludes zero.
+BOOTSTRAP_DRAWS = 2000
+BOOTSTRAP_SEED = 23
+
+
+# ---------------------------------------------------------------------------
 # Errors. Each one names a rung of the boundary ladder in Plan 01.
 # ---------------------------------------------------------------------------
 
@@ -498,6 +561,99 @@ def assert_fitted_inside_fold(fitted_on_rows: int, training_fold_rows: int) -> N
         raise LeakageError(
             f"imputation was fitted on {fitted_on_rows} rows; "
             f"the training fold holds {training_fold_rows}"
+        )
+
+
+def model_feature_count() -> int:
+    """How many columns a fitted model is handed: every feature, not the key."""
+    return len(feature_columns()) - 1
+
+
+def assert_headline_variant(variant: str) -> None:
+    """Rung 3: the winner was named before the scores, not after them.
+
+    Fitting more variants is encouraged; reporting a different one as the
+    headline because it scored better is the leak this refuses. The seven in
+    VARIANTS were all measured before Plan 03 was written and all seven are
+    published.
+    """
+    if variant not in VARIANTS:
+        raise ProtocolError(
+            f"variant {variant!r} is not one of the {len(VARIANTS)} the contract declares; "
+            "a new variant is an addition to that list, published beside the others"
+        )
+    if variant != HEADLINE_VARIANT:
+        raise ProtocolError(
+            f"headline variant {variant!r} differs from the contract's {HEADLINE_VARIANT!r}; "
+            "the contract fixed it before any model was fitted"
+        )
+
+
+def assert_model_feature_count(fitted_columns: int) -> None:
+    """Rung 4: dropping the columns that did not help is selection on the test.
+
+    The device flags are worth 0.003 days. Removing them after measuring that
+    would improve the headline by a hair and would be feature selection
+    performed on the folds the model is scored against.
+    """
+    expected = model_feature_count()
+    if fitted_columns != expected:
+        raise FeatureError(
+            f"model was fitted on {fitted_columns} columns; the contract names {expected}"
+        )
+
+
+def assert_calibration_outside_test_fold(
+    calibration_folds: Iterable[object], test_fold: object
+) -> None:
+    """Rung 2: conformal calibration may not touch the fold it will be scored on.
+
+    The subtle one, and the one that looks like success: calibrating on the
+    test fold produces coverage that is flawless and meaningless, because the
+    width was chosen to fit the answers it is about to be marked against.
+    """
+    drawn = sum(1 for fold in calibration_folds if str(fold) == str(test_fold))
+    if drawn:
+        raise LeakageError(
+            f"conformal calibration drew {drawn} rows from the test fold; "
+            "it may only use the training fold"
+        )
+
+
+def assert_calibration_disjoint(
+    fitting_split_keys: Iterable[object], calibration_split_keys: Iterable[object]
+) -> None:
+    """Rung 2, by patient: the calibration set is not part of the fitting set.
+
+    assert_no_patient_overlap says the same thing about folds. This one names
+    the two sides so the message says which split went wrong.
+    """
+    fitting = {str(k) for k in fitting_split_keys}
+    calibration = {str(k) for k in calibration_split_keys}
+    shared = sorted(fitting & calibration)
+    if shared:
+        raise LeakageError(
+            f"{SPLIT_KEY} {shared[0]} is in both the fitting part and the conformal "
+            f"calibration part ({len(shared)} patient(s) shared in all); the residuals "
+            "would be measured on rows the model was fitted on"
+        )
+
+
+def assert_predictions_cover_cohort(stay_ids: Sequence[object], *, expected_stays: int) -> None:
+    """One prediction per stay, from the fold that did not train on it."""
+    assert_unique_stays(stay_ids)
+    if len(stay_ids) != expected_stays:
+        raise ProtocolError(
+            f"predictions cover {len(stay_ids)} stays; the cohort holds {expected_stays}"
+        )
+
+
+def assert_slices_partition(counts: Iterable[int], *, expected_stays: int, cut: str) -> None:
+    """A slice table that does not add up is a slice table that hides a stay."""
+    total = sum(counts)
+    if total != expected_stays:
+        raise ProtocolError(
+            f"the {cut} slices hold {total} stays between them; the cohort holds {expected_stays}"
         )
 
 

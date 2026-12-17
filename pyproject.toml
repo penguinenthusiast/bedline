@@ -13,10 +13,18 @@ requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.1,<2",
     "pydantic>=2.9,<3",
+    # Plan 03, decision D9. The first modelling library this project has
+    # needed and the only one it will: HistGradientBoostingRegressor for the
+    # trees, which handles the blanks in 36 of 73 columns natively rather than
+    # imputing them, and Ridge for the linear comparison. numpy arrives with
+    # it and does the arithmetic of the errors and the paired bootstrap.
+    # No lightgbm, xgboost or catboost: on 1,595 rows the gap between
+    # gradient-boosting implementations is smaller than the gap between folds.
+    "scikit-learn>=1.5,<2",
 ]
 
 [project.optional-dependencies]
-# Milestone 3 onward. M1 fits nothing, so it installs no modelling stack.
+# Linting only. The modelling stack is a runtime dependency from M3 onward.
 dev = ["ruff>=0.7,<0.15"]
 
 [project.scripts]

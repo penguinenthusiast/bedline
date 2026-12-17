@@ -73,7 +73,7 @@
     }
   },
   "fits_anything": false,
-  "generated_utc": "2026-12-17T05:21:21+00:00",
+  "generated_utc": "2026-12-17T06:12:24+00:00",
   "lab_coverage": {
     "best_excluded": [
       {
@@ -163,21 +163,21 @@
       },
       {
         "coverage": 0.926,
-        "labname": "creatinine",
-        "non_numeric": 5,
-        "repeatable": 0.3166,
-        "results": 2375,
-        "stays": 1477,
-        "stays_with_two_or_more": 505
-      },
-      {
-        "coverage": 0.926,
         "labname": "BUN",
         "non_numeric": 0,
         "repeatable": 0.316,
         "results": 2367,
         "stays": 1477,
         "stays_with_two_or_more": 504
+      },
+      {
+        "coverage": 0.926,
+        "labname": "creatinine",
+        "non_numeric": 5,
+        "repeatable": 0.3166,
+        "results": 2375,
+        "stays": 1477,
+        "stays_with_two_or_more": 505
       },
       {
         "coverage": 0.9191,
@@ -348,7 +348,7 @@
     ],
     "columns_complete": 37,
     "columns_with_blanks": 36,
-    "rows_with_no_blank_at_all": 778,
+    "rows_with_no_blank_at_all": 777,
     "worst": [
       {
         "column": "last_anion_gap",
@@ -452,6 +452,12 @@
       "figure": "20.1%",
       "where": "Plan 02, D7: share of the cohort held out",
       "why": "The probe did not yet remove the stays of patients seen at more than one hospital. Six such stays return to the training side, so the held-out share is 314 of 1,595 rather than 320."
+    },
+    {
+      "corrected_to": "777",
+      "figure": "778",
+      "where": "Plan 02, D8 and the README: rows with no blank at all",
+      "why": "Found in M3, not in M2. REGR_SLOPE returns a float NaN rather than NULL when every reading of a signal carries the same offset, so the slope was undefined for five stays and the IS NULL count could not see it. sql/06_vitals.sql now writes both the one-reading case and the one-offset case as NULL, and the blank count moved by one row."
     }
   ],
   "vital_coverage": {

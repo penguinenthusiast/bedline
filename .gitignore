@@ -8,6 +8,9 @@ data/snapshot/*/*.csv.gz
 .venv/
 
 # Derived data: rebuildable with `uv run bedline features`, and ODbL share-alike
-# applies to a derived database. folds.csv IS committed -- which patient landed in
-# which fold is a result M3 reports from, not an implementation detail.
+# applies to a derived database. Two CSVs ARE committed: folds.csv, because which
+# patient landed in which fold is a result M3 reports from rather than an
+# implementation detail, and predictions.csv (Plan 03, D10), because committing
+# 1,595 rows of truth, prediction and interval lets a reader re-derive every
+# figure in the slice table without refitting anything.
 data/features/*.parquet
