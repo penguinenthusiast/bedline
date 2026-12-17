@@ -273,7 +273,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">M2 built · features and folds</span>
 </nav>
 
 <main class="page">
@@ -283,8 +283,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>The feature table, and where the temporal SQL actually lives</h1>
   <p class="lede">M1 froze the snapshot and defined the <a class="term" href="#g-cohort">cohort</a>. M2 turns 1,595 eligible stays into one row each, built only from the first 24 hours, and draws the folds that M3 will be scored in. It still fits nothing. The plan rests on a measurement that overturned the design M1 sketched: the laboratory results are too sparse to carry <a class="term" href="#g-slope">slopes</a>, and the bedside monitor is dense enough to carry everything.</p>
   <div class="meta">
-    <span class="pill wait">Awaiting your approval</span>
-    <span>Revision 1 · 16 Dec 2026</span>
+    <span class="pill approved">M2 built · features and folds</span>
+    <span>Revision 3 · 16 Dec 2026</span>
     <span>Covers milestone 2 · Build temporal SQL</span>
   </div>
 </header>
@@ -413,8 +413,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <path class="e accent" d="M814,72 H830" marker-end="url(#arrA)"/>
         <text class="t-tag" x="12" y="136">5 tables · SHA-256</text>
         <text class="t-tag" x="12" y="152">read-only after M1</text>
-        <text class="t-tag" x="176" y="136">98,870 lab rows</text>
-        <text class="t-tag" x="176" y="152">553,846 vital rows</text>
+        <text class="t-tag" x="176" y="136">75,481 lab results</text>
+        <text class="t-tag" x="176" y="152">424,818 monitor rows</text>
         <text class="t-tag" x="340" y="136">68.2% of cells hold</text>
         <text class="t-tag" x="340" y="152">exactly one result</text>
         <text class="t-tag" x="504" y="136">median 285 readings</text>
@@ -433,7 +433,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     </div>
     <ol class="steps">
       <li><span class="k">1</span><p><b>Frozen snapshot.</b> The same five files M1 verified. M2 adds no tables: changing the manifest would invalidate every figure M1 published. The cost of that choice is recorded in D5.</p></li>
-      <li><span class="k">2</span><p><b>Window cut.</b> A single <code>WHERE</code> on the offset, applied in the <a class="term" href="#g-cte">common table expression</a> that every aggregate reads from. The filter is upstream of every <code>GROUP BY</code> and every <a class="term" href="#g-window-function">window function</a>, so no aggregate can be written that silently sees the whole stay.</p></li>
+      <li><span class="k">2</span><p><b>Window cut.</b> A single <code>WHERE</code> on the offset, applied once in <code>sql/04_window.sql</code> and materialised, so that every aggregate reads the same rows rather than re-deriving them. The filter is upstream of every <code>GROUP BY</code> and every <a class="term" href="#g-window-function">window function</a>, so no aggregate can be written that silently sees the whole stay.</p></li>
       <li><span class="k">3</span><p><b>Lab aggregates.</b> The 18 laboratory tests that at least 70% of stays actually have. For each, the last value inside the window and a flag saying whether it was measured. Not first, last, minimum, maximum and slope — the data will not support that, and the next section explains why.</p></li>
       <li><span class="k">4</span><p><b>Vital windows.</b> Heart rate, oxygen saturation and respiratory rate, sampled by the bedside monitor roughly every five minutes. Six <a class="term" href="#g-aggregate">aggregates</a> each: count, minimum, maximum, mean, last value and the slope of a <a class="term" href="#g-least-squares">least-squares</a> line through the day. This is where the window functions earn their place.</p></li>
       <li><span class="k">5</span><p><b>Feature table.</b> One row per stay, written to <a class="term" href="#g-parquet">Parquet</a>. It carries no label column, so a careless <code>SELECT *</code> cannot train a model on the answer.</p></li>
@@ -451,7 +451,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="panel">
       <svg viewBox="0 0 1000 200" role="img" aria-labelledby="eda2-t">
         <title id="eda2-t">Exploratory analysis: laboratory coverage, the single-result finding, vital-sign coverage, device presence and a missingness map, all written to a coverage report</title>
-        <g class="n now"><rect x="12" y="40" width="146" height="64" rx="8"/><text class="t-title" x="26" y="66">Lab coverage</text><text class="t-sub" x="26" y="85">130 tests ranked</text></g>
+        <g class="n now"><rect x="12" y="40" width="146" height="64" rx="8"/><text class="t-title" x="26" y="66">Lab coverage</text><text class="t-sub" x="26" y="85">129 tests ranked</text></g>
         <g class="n now"><rect x="176" y="40" width="146" height="64" rx="8"/><text class="t-title" x="190" y="66">The collapse</text><text class="t-sub" x="190" y="85">one result per cell</text></g>
         <g class="n now"><rect x="340" y="40" width="146" height="64" rx="8"/><text class="t-title" x="354" y="66">Vital coverage</text><text class="t-sub" x="354" y="85">dense versus thin</text></g>
         <g class="n now"><rect x="504" y="40" width="146" height="64" rx="8"/><text class="t-title" x="518" y="66">Device presence</text><text class="t-sub" x="518" y="85">line, catheter, probe</text></g>
@@ -464,7 +464,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <path class="e accent" d="M814,72 H830" marker-end="url(#arrA)"/>
         <text class="t-tag" x="12" y="136">18 clear 70%</text>
         <text class="t-tag" x="12" y="152">only 6 clear 90%</text>
-        <text class="t-tag" x="176" y="136">31,851 of 46,726</text>
+        <text class="t-tag" x="176" y="136">31,661 of 46,430</text>
         <text class="t-tag" x="176" y="152">pairs are a single row</text>
         <text class="t-tag" x="340" y="136">heart rate 96.7%</text>
         <text class="t-tag" x="340" y="152">temperature 7.6%</text>
@@ -483,8 +483,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       </svg>
     </div>
     <ol class="steps">
-      <li><span class="k">1</span><p><b>Lab coverage.</b> All 130 laboratory names that appear inside the window, ranked by <a class="term" href="#g-coverage">coverage</a> — how many of the 1,595 stays have at least one. The distribution has a cliff: 6 names clear 90%, 16 clear 80% and 18 clear 70% — and the same 18 are all that clear 60%, so the next test to qualify does not appear until the bar drops to 50%, where the count jumps to 26. The threshold is chosen from that shape, not from a round number.</p></li>
-      <li><span class="k">2</span><p><b>The collapse.</b> For each stay-and-test pair inside the window, how many results there are. 31,851 of 46,726 pairs — 68.2% — hold exactly one. This is the measurement that reshaped the plan.</p></li>
+      <li><span class="k">1</span><p><b>Lab coverage.</b> All 129 laboratory names that appear inside the window, ranked by <a class="term" href="#g-coverage">coverage</a> — how many of the 1,595 stays have at least one. The distribution has a cliff: 6 names clear 90%, 16 clear 80% and 18 clear 70% — and the same 18 are all that clear 60%, so the next test to qualify does not appear until the bar drops to 50%, where the count jumps to 26. The threshold is chosen from that shape, not from a round number.</p></li>
+      <li><span class="k">2</span><p><b>The collapse.</b> For each stay-and-test pair inside the window, how many results there are. 31,661 of 46,430 pairs — 68.2% — hold exactly one. This is the measurement that reshaped the plan.</p></li>
       <li><span class="k">3</span><p><b>Vital coverage.</b> The same question for the monitor feed, which behaves nothing like the laboratory. Heart rate reaches 1,543 stays with a median of 285 readings each; temperature reaches 121, because in eICU the nurse-charted temperature lives in a table this snapshot does not hold.</p></li>
       <li><span class="k">4</span><p><b>Device presence.</b> An arterial line, a central line, a pulmonary artery catheter or an intracranial pressure probe produces its own columns, and whether a patient has one is a statement about how sick a clinician judged them to be. Presence is recorded as an explicit <a class="term" href="#g-presence-flag">flag</a> so that M3 can measure what it is worth, rather than absorbing it invisibly through a missing value.</p></li>
       <li><span class="k">5</span><p><b><a class="term" href="#g-missingness">Missingness</a> map.</b> Every <a class="term" href="#g-feature">feature</a>'s missing rate, overall and by hospital. 186 hospitals contribute, none more than 17 stays, so a feature that is well covered overall can still be absent from whole sites.</p></li>
@@ -538,10 +538,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     </div>
     <div class="legend"><span><i class="now"></i>built in this plan</span><span><i class="later"></i>fitted in M3, inside the fold</span></div>
     <ol class="steps">
-      <li><span class="k">1</span><p><b>Feature table.</b> The output of this milestone. Around 70 columns, every one of them computable from the chart as it stood at minute 1,440. <span>This plan.</span></p></li>
+      <li><span class="k">1</span><p><b>Feature table.</b> The output of this milestone. 73 columns, every one of them computable from the chart as it stood at minute 1,440. <span>This plan.</span></p></li>
       <li><span class="k">2</span><p><b>Fold assignment.</b> Five folds, grouped by <code>uniquepid</code>. Measured on this cohort the folds come out at 319 stays each, from roughly 262 patients each — even enough that no fold needs special pleading. <span>This plan.</span></p></li>
       <li><span class="k">3</span><p><b><a class="term" href="#g-leakage">Leakage</a> assertion.</b> The written <a class="term" href="#g-fold">fold</a> file is read back and checked: no patient appears in two folds. M1 wrote this assertion and tested it on invented data; M2 is the first milestone that can run it on real folds. <span>This plan.</span></p></li>
-      <li><span class="k">4</span><p><b>Hospital-held-out split.</b> A second, stricter division: hold out whole hospitals, so the model is scored on sites it has never seen. Holding out 35 of the 186 hospitals yields 320 stays, 20.1% of the cohort. Only 10 patients appear at more than one hospital, and those are removed from the held-out side rather than explained away. <span>This plan.</span></p></li>
+      <li><span class="k">4</span><p><b>Hospital-held-out split.</b> A second, stricter division: hold out whole hospitals, so the model is scored on sites it has never seen. Holding out 36 of the 186 hospitals reaches 320 stays; the 6 belonging to patients also seen elsewhere return to the training side, leaving 314 — 19.7% of the cohort. Only 10 patients appear at more than one hospital, and those are removed from the held-out side rather than explained away. <span>This plan.</span></p></li>
       <li><span class="k">5</span><p><b><a class="term" href="#g-imputation">Imputation</a>.</b> Filling a missing value requires deciding what to fill it with, and that decision is computed from data. Computed from <em>all</em> the data, it carries the held-out patients' values into the training set. <span>M3, inside the fold.</span></p></li>
       <li><span class="k">6</span><p><b>Scaling.</b> The same argument. A mean and a standard deviation are fitted quantities even though nobody calls them a model. <span>M3, inside the fold.</span></p></li>
       <li><span class="k">7</span><p><b><a class="term" href="#g-gradient-boosting">Gradient boosting</a> and a <a class="term" href="#g-survival-model">survival model</a>.</b> The first is the conventional strong method for tabular data of this size. The second handles the stays that are still running, which a plain regression has to discard. <span>M3.</span></p></li>
@@ -596,7 +596,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="grid2">
     <div class="card">
       <h3>Laboratory results are sparse</h3>
-      <p>Inside the window, measured at the <a class="term" href="#g-prediction-time">prediction time</a>, there are 46,726 stay-and-test pairs. <b>31,851 of them — 68.2% — hold exactly one result.</b> For the 18 best-covered tests the share is 67.8%. Only 12.8% of pairs reach three results.</p>
+      <p>Inside the window, measured at the <a class="term" href="#g-prediction-time">prediction time</a>, there are 46,430 stay-and-test pairs. <b>31,661 of them — 68.2% — hold exactly one result.</b> For the 18 best-covered tests the share is 67.8%. Only 12.7% of pairs reach three results.</p>
       <p class="note">So for two thirds of the table, "first", "last", "minimum" and "maximum" would be four copies of one number, and the slope would be undefined. Four redundant columns and a column of nulls per test, across 18 tests, is 90 columns of mostly nothing.</p>
     </div>
     <div class="card">
@@ -632,7 +632,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <ol>
       <li>Laboratory tests get <b>one value and one flag</b>, not five aggregates. The value is the last one inside the window, which for two thirds of cells is also the only one.</li>
       <li>The six-aggregate treatment moves to the <b>three dense monitor signals</b>, where there are enough readings for a minimum, a maximum and a slope to mean something.</li>
-      <li>Thin signals become <b>presence flags</b>. A column with 7 real values and 1,588 nulls is not a feature; the fact that a probe was in place is.</li>
+      <li>Thin signals become <b>presence flags</b>. A column holding 7 real values across the whole cohort is not a feature; the fact that a probe was in place is.</li>
       <li>Temperature, which a clinician would reach for first, is recorded as a <b>declared limit of the snapshot</b> rather than included at 7.6% coverage.</li>
     </ol>
   </div>
@@ -675,7 +675,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <span class="new">│   ├── labels.parquet</span>    <span class="c"># deliberately separate</span>
 <span class="new">│   └── folds.csv</span>         <span class="c"># committed · small, and the record</span>
 └── tests/
-    ├── test_boundary.py  <span class="c"># M1 · five more rungs added</span>
+    ├── test_boundary.py  <span class="c"># M1 · unchanged</span>
 <span class="new">    ├── test_features.py</span>
 <span class="new">    ├── test_window.py</span>
 <span class="new">    └── test_folds.py</span></pre>
@@ -698,7 +698,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="section-head">
     <div class="eyebrow">Specification</div>
     <h2>The feature table, block by block</h2>
-    <p class="prose">One row per <code>patientunitstayid</code>, around 70 columns, every one computable from the chart as it stood at minute 1,440. Each block says what it holds, how many columns it contributes, and the one way it could go wrong.</p>
+    <p class="prose">One row per <code>patientunitstayid</code>, 73 columns, every one computable from the chart as it stood at minute 1,440. Each block says what it holds, how many columns it contributes, and the one way it could go wrong.</p>
   </div>
   <div class="tablewrap">
     <table>
@@ -736,7 +736,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     </div>
     <div class="card">
       <h3>Hospital-held-out · a second, stricter exam</h3>
-      <p>186 hospitals contribute, the largest only 17 stays. Holding out 35 of them gives <b>320 stays, 20.1% of the cohort</b> — a test on sites the model has never seen, which is a better proxy for deployment than a patient split.</p>
+      <p>186 hospitals contribute, the largest only 17 stays. Holding out 36 of them gives <b>314 stays, 19.7% of the cohort</b> — a test on sites the model has never seen, which is a better proxy for deployment than a patient split.</p>
       <p>Only <b>10 patients</b> appear at more than one hospital. They are removed from the held-out side and the removal is counted in the report, rather than being waved away as negligible.</p>
       <p class="note">Reported as a secondary figure beside the headline, so a gap between the two is visible rather than averaged away.</p>
     </div>
@@ -758,7 +758,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="rung">
       <div class="num">1</div>
       <h3>An aggregate over the whole stay</h3>
-      <p>The direct case, and the reason the window filter lives in a single <a class="term" href="#g-cte">common table expression</a> that every other query reads from. Writing <code>MAX(heartrate)</code> against the raw table instead of the filtered one produces a number that looks entirely plausible and is drawn from the patient's worst hour on day six.</p>
+      <p>The direct case, and the reason the window filter lives in one place that every other query reads from. Writing <code>MAX(heartrate)</code> against the raw table instead of the filtered one produces a number that looks entirely plausible and is drawn from the patient's worst hour on day six.</p>
       <div class="err"><b>BoundaryError:</b> feature <code>max_heartrate</code> for stay 141168 read observationoffset 8,215; the window ends at 1,440</div>
     </div>
     <div class="rung">
@@ -828,28 +828,28 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="section-head">
     <div class="eyebrow">Your call</div>
     <h2>Decisions for you</h2>
-    <p class="prose">Ten decisions, each with a recommendation and the measurement behind it. None of them needs an account, a key or a paid service — a change from Plan 01, where two decisions were yours to run rather than mine. D2 is the one that contradicts a sentence in Plan 01, and D5 is the one that accepts a real limitation rather than engineering around it.</p>
+    <p class="prose">All ten are settled: you approved them as recommended on 16 Dec 2026, which is what released M2 to be built. Each carries the measurement behind it. None of them needs an account, a key or a paid service — a change from Plan 01, where two decisions were yours to run rather than mine. D2 is the one that contradicts a sentence in Plan 01, and D5 is the one that accepts a real limitation rather than engineering around it.</p>
   </div>
   <div class="decisions">
-    <div class="decision"><div class="k">D1</div><div class="q">Which laboratory tests become columns.</div><div class="rec"><b>Recommended: the 18 that at least 70% of stays have.</b> The coverage curve has a flat stretch — 18 tests clear 70% and the same 18 are all that clear 60% — so 70% is where the data itself stops offering more rather than an arbitrary round number. Going to 50% would add 8 tests, each absent from roughly half the cohort. The report lists all 130 so the choice can be re-read.</div></div>
+    <div class="decision settled"><div class="k">D1</div><div class="q">Which laboratory tests become columns.</div><div class="rec"><b>Settled · The 18 that at least 70% of stays have.</b> The coverage curve has a flat stretch — 18 tests clear 70% and the same 18 are all that clear 60% — so 70% is where the data itself stops offering more rather than an arbitrary round number. Going to 50% would add 8 tests, each absent from roughly half the cohort. The report lists all 129 so the choice can be re-read.</div></div>
 
-    <div class="decision"><div class="k">D2</div><div class="q">What each laboratory test contributes. <b>This overturns Plan 01.</b></div><div class="rec"><b>Recommended: the last value inside the window, plus a measured flag. Not first, last, minimum, maximum and slope.</b> Plan 01 promised the five-aggregate treatment before anything had counted the measurements. 68.2% of stay-and-test pairs hold exactly one result, so four of those five columns would be copies of each other and the fifth would be null. Two columns per test that carry real information beat five that mostly do not.</div></div>
+    <div class="decision settled"><div class="k">D2</div><div class="q">What each laboratory test contributes. <b>This overturns Plan 01.</b></div><div class="rec"><b>Settled · The last value inside the window, plus a measured flag. Not first, last, minimum, maximum and slope.</b> Plan 01 promised the five-aggregate treatment before anything had counted the measurements. 68.2% of stay-and-test pairs hold exactly one result, so four of those five columns would be copies of each other and the fifth would be null. Two columns per test that carry real information beat five that mostly do not.</div></div>
 
-    <div class="decision"><div class="k">D3</div><div class="q">Which vital signs, and what each contributes.</div><div class="rec"><b>Recommended: heart rate, oxygen saturation and respiratory rate get six aggregates each; everything else becomes a presence flag.</b> Those three reach 96.7%, 96.2% and 89.1% of stays with a median of 285 readings per stay. The next densest signal is ST monitoring at 47.4%, and below that the columns are about devices, not about patients.</div></div>
+    <div class="decision settled"><div class="k">D3</div><div class="q">Which vital signs, and what each contributes.</div><div class="rec"><b>Settled · Heart rate, oxygen saturation and respiratory rate get six aggregates each; everything else becomes a presence flag.</b> Those three reach 96.7%, 96.2% and 89.1% of stays with a median of 285 readings per stay. The next densest is ST-segment monitoring: the three leads reach 43.2%, 44.9% and 47.4% separately and 47.6% between them, which is a flag rather than a measurement. Below that the columns are about devices, not about patients.</div></div>
 
-    <div class="decision"><div class="k">D4</div><div class="q">Whether device presence is a feature at all.</div><div class="rec"><b>Recommended: include it, name it plainly, and make M3 measure what it is worth.</b> An arterial line reaches 18.4% of stays and an intracranial probe 0.4%; both mark patients a clinician judged sick enough to warrant the device. That is real information available at hour 24, and excluding it would not remove it — it would leak in sideways through the missing values. Naming it as <code>has_arterial_line</code> makes it something M3 can ablate and report on. The alternative, dropping all five flags, is defensible and costs about four lines.</div></div>
+    <div class="decision settled"><div class="k">D4</div><div class="q">Whether device presence is a feature at all.</div><div class="rec"><b>Settled · Include it, name it plainly, and make M3 measure what it is worth.</b> An arterial line reaches 18.4% of stays and an intracranial probe 0.4%; both mark patients a clinician judged sick enough to warrant the device. That is real information available at hour 24, and excluding it would not remove it — it would leak in sideways through the missing values. Naming it as <code>has_arterial_line</code> makes it something M3 can ablate and report on. The alternative, dropping all five flags, is defensible and costs about four lines.</div></div>
 
-    <div class="decision"><div class="k">D5</div><div class="q">Whether M2 adds tables to the frozen snapshot.</div><div class="rec"><b>Recommended: no. Record the cost instead.</b> Temperature — among the first things a clinician would look at — reaches only 7.6% of stays, because eICU records the nurse-charted value in <code>vitalAperiodic</code> and <code>nurseCharting</code>, which M1 did not fetch. Adding them means a new manifest, which invalidates the five-file verification every M1 figure rests on. The honest trade is to carry the gap as a stated limit of this snapshot and revisit it when the credentialed full dataset is available, where the same question can be settled once.</div></div>
+    <div class="decision settled"><div class="k">D5</div><div class="q">Whether M2 adds tables to the frozen snapshot.</div><div class="rec"><b>Settled · No. Record the cost instead.</b> Temperature — among the first things a clinician would look at — reaches only 7.6% of stays, because eICU records the nurse-charted value in <code>vitalAperiodic</code> and <code>nurseCharting</code>, which M1 did not fetch. Adding them means a new manifest, which invalidates the five-file verification every M1 figure rests on. The honest trade is to carry the gap as a stated limit of this snapshot and revisit it when the credentialed full dataset is available, where the same question can be settled once.</div></div>
 
-    <div class="decision"><div class="k">D6</div><div class="q">Pre-admission measurements — the sensitivity Plan 01 deferred.</div><div class="rec"><b>Recommended: keep them excluded from the primary table, and run exactly one bounded sensitivity.</b> The cohort has 69,586 laboratory results at negative offsets across 1,257 stays, and the earliest is 47.5 days before unit admission. 33.8% of them predate the patient's current hospital admission entirely — a previous, separate hospital stay. Admitting them wholesale is indefensible. Bounding them at <code>hospitaladmitoffset</code> leaves 46,057 results across 929 stays, which is a defensible question: what a clinician could have seen since the patient reached this hospital. Report what it changes; do not adopt it silently.</div></div>
+    <div class="decision settled"><div class="k">D6</div><div class="q">Pre-admission measurements — the sensitivity Plan 01 deferred.</div><div class="rec"><b>Settled · Keep them excluded from the primary table, and run exactly one bounded sensitivity.</b> The cohort has 69,586 laboratory results at negative offsets across 1,257 stays, and the earliest is 47.5 days before unit admission. 33.8% of them predate the patient's current hospital admission entirely — a previous, separate hospital stay. Admitting them wholesale is indefensible. Bounding them at <code>hospitaladmitoffset</code> leaves 46,057 results across 929 stays, which is a defensible question: what a clinician could have seen since the patient reached this hospital. Report what it changes; do not adopt it silently.</div></div>
 
-    <div class="decision"><div class="k">D7</div><div class="q">Whether to add a second, stricter split.</div><div class="rec"><b>Recommended: yes — hold out whole hospitals as a secondary report.</b> 186 hospitals contribute and none holds more than 17 stays, so holding out 35 of them costs 320 stays, 20.1% of the cohort, and nothing structural. Only 10 patients appear at more than one hospital, and they are removed from the held-out side. The patient split stays the headline, as Plan 01 contracted; the hospital split is the one a reader will ask about.</div></div>
+    <div class="decision settled"><div class="k">D7</div><div class="q">Whether to add a second, stricter split.</div><div class="rec"><b>Settled · Yes — hold out whole hospitals as a secondary report.</b> 186 hospitals contribute and none holds more than 17 stays, so holding out 36 of them costs 314 stays, 19.7% of the cohort, and nothing structural. Only 10 patients appear at more than one hospital, and they are removed from the held-out side. The patient split stays the headline, as Plan 01 contracted; the hospital split is the one a reader will ask about.</div></div>
 
-    <div class="decision"><div class="k">D8</div><div class="q">What to do about missing values.</div><div class="rec"><b>Recommended: nothing, in M2.</b> The table carries nulls and an explicit flag per value. Filling a blank requires computing something from data, which makes it a fitted step, which means it belongs inside a training fold in M3. Imputing here would be convenient and would quietly carry the held-out patients into every fold.</div></div>
+    <div class="decision settled"><div class="k">D8</div><div class="q">What to do about missing values.</div><div class="rec"><b>Settled · Nothing, in M2.</b> The table carries nulls and an explicit flag per value. Filling a blank requires computing something from data, which makes it a fitted step, which means it belongs inside a training fold in M3. Imputing here would be convenient and would quietly carry the held-out patients into every fold. Built, the cost is visible: 36 of the 73 columns hold at least one blank, and only 778 of the 1,595 rows are complete. M3 fills them inside the training fold or not at all.</div></div>
 
-    <div class="decision"><div class="k">D9</div><div class="q">Whether the feature SQL is duplicated in Python, as the gates were.</div><div class="rec"><b>Recommended: no — properties and a sampled spot check instead.</b> Duplicating six gates cost forty lines and caught a whole class of ambiguity. Duplicating seventy aggregates would cost several hundred and mostly re-express the same arithmetic. Instead the table is checked by properties that must hold whatever the data says, plus a recomputation of 30 randomly chosen cells in plain Python, seeded so the sample is reproducible.</div></div>
+    <div class="decision settled"><div class="k">D9</div><div class="q">Whether the feature SQL is duplicated in Python, as the gates were.</div><div class="rec"><b>Settled · No — properties and a sampled spot check instead.</b> Duplicating six gates cost forty lines and caught a whole class of ambiguity. Duplicating seventy aggregates would cost several hundred and mostly re-express the same arithmetic. Instead the table is checked by properties that must hold whatever the data says, plus a recomputation of 30 randomly chosen cells in plain Python, seeded so the sample is reproducible.</div></div>
 
-    <div class="decision"><div class="k">D10</div><div class="q">What goes into the public repository.</div><div class="rec"><b>Recommended: commit <code>folds.csv</code> and <code>feature-audit.json</code>; git-ignore the Parquet files.</b> The folds are 1,595 short rows and they are a result that must be reproducible exactly, not merely recomputable — a different shuffle would quietly change every figure M3 reports. The feature table itself is derived data under the ODbL and is rebuilt by one command, so it stays out, as the snapshot does.</div></div>
+    <div class="decision settled"><div class="k">D10</div><div class="q">What goes into the public repository.</div><div class="rec"><b>Settled · Commit <code>folds.csv</code> and <code>feature-audit.json</code>; git-ignore the Parquet files.</b> The folds are 1,595 short rows and they are a result that must be reproducible exactly, not merely recomputable — a different shuffle would quietly change every figure M3 reports. The feature table itself is derived data under the ODbL and is rebuilt by one command, so it stays out, as the snapshot does.</div></div>
   </div>
 </section>
 
@@ -891,7 +891,6 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div id="g-aggregate"><dt>Aggregate</dt><dd>A single number summarising many rows — a count, a minimum, an average. The question that matters is always which rows it was computed over.</dd></div>
     <div id="g-cohort"><dt>Cohort</dt><dd>The set of records a study is about, fixed in advance by stated rules. Bedline's is the 1,595 ICU stays still running at hour 24 with a recorded outcome and at least one laboratory result in the first day.</dd></div>
     <div id="g-coverage"><dt>Coverage</dt><dd>The share of the cohort that actually has a given measurement. A column's coverage decides whether it can be a feature at all.</dd></div>
-    <div id="g-cte"><dt>Common table expression</dt><dd>A named query defined once at the top of a SQL statement and reused below it. Putting the time filter in one makes it impossible for a later query to forget it.</dd></div>
     <div id="g-des"><dt>Discrete-event simulation</dt><dd>A model that advances from one event to the next — an admission, a discharge — rather than tick by tick. Used in M4 to ask what a set of assumptions implies about bed demand.</dd></div>
     <div id="g-feature"><dt>Feature</dt><dd>One column of the table a model reads. In this project, any feature must be computable from the chart as it stood at minute 1,440.</dd></div>
     <div id="g-fold"><dt>Fold</dt><dd>One of several slices the data is cut into, so that a model can be trained on some and tested on the rest, several times over. Here the slices are drawn by patient, not by stay.</dd></div>
@@ -917,7 +916,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </dl>
 </section>
 
-<footer>Bedline · Plan 02 · revision 1 · 16 Dec 2026 · source files: <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
+<footer>Bedline · Plan 02 · revision 3 · 16 Dec 2026 · source files: <code>reports/feature-audit.json</code>, <code>reports/cohort-audit.json</code>, <code>docs/prediction-contract.md</code>. Data: eICU Collaborative Research Database Demo v2.0 (Johnson, Pollard, Badawi &amp; Raffa, 2019), PhysioNet, DOI 10.13026/gxmm-es70, ODbL 1.0. A research project: retrospective estimates and explicitly simulated scenarios, not a forecast of any real unit and not clinical advice.</footer>
 
 </main>
 </div>

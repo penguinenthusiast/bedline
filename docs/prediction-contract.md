@@ -76,3 +76,6 @@ so that every published figure moves with it.
 | --- | --- | --- |
 | 2026-12-16 | Contract written, M1 | Plan 01 approved. |
 | 2026-12-16 | Percentiles declared as nearest-rank | Three common conventions disagreed in the second decimal of p95. Declaring one keeps the published figure reproducible. See `baseline.percentile`. |
+| 2026-12-16 | Feature set named, M2 | Plan 02 approved. The 18 laboratory tests clearing 70% coverage, three dense monitor signals with six aggregates each, five device-presence flags, ten admission-time columns and three intensity counts. Named in the contract so that a change to the table is a change recorded here, not an edit to a query. |
+| 2026-12-16 | "Measured" defined as at least one numeric result inside the window | A result recorded as text leaves the value blank, so the flag follows the value and the two can never disagree. Checked on every laboratory column by `features.assert_properties`. |
+| 2026-12-16 | Folds fixed: five, grouped by `uniquepid`, seed 7, written to `data/features/folds.csv` | A different shuffle would change every figure M3 reports, so the assignment is a result and is committed rather than recomputed. A second hospital-held-out split is reported beside it, with patients seen at more than one hospital removed from the held-out side. |

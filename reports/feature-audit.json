@@ -1,0 +1,580 @@
+{
+  "cell_shape": {
+    "pairs_with_one_result": 31661,
+    "pairs_with_three_or_more": 5914,
+    "pairs_with_two_or_more": 14769,
+    "selected_tests_only": {
+      "pairs_with_one_result": 16875,
+      "share_with_one_result": 67.8,
+      "stay_and_test_pairs": 24898
+    },
+    "share_with_one_result": 68.2,
+    "share_with_three_or_more": 12.7,
+    "stay_and_test_pairs": 46430
+  },
+  "device_flags": [
+    {
+      "column": "has_arterial_line",
+      "share": 18.4,
+      "signals": [
+        "systemicsystolic"
+      ],
+      "stays": 294
+    },
+    {
+      "column": "has_central_line",
+      "share": 13.5,
+      "signals": [
+        "cvp"
+      ],
+      "stays": 216
+    },
+    {
+      "column": "has_pa_catheter",
+      "share": 4.4,
+      "signals": [
+        "pasystolic"
+      ],
+      "stays": 70
+    },
+    {
+      "column": "has_icp_monitor",
+      "share": 0.4,
+      "signals": [
+        "icp"
+      ],
+      "stays": 7
+    },
+    {
+      "column": "has_st_monitoring",
+      "share": 47.6,
+      "signals": [
+        "st1",
+        "st2",
+        "st3"
+      ],
+      "stays": 759
+    }
+  ],
+  "feature_table": {
+    "blocks": {
+      "admission": 10,
+      "device": 5,
+      "intensity": 3,
+      "laboratory": 36,
+      "vital": 18
+    },
+    "carries_label": false,
+    "columns": 73,
+    "rows": 1595,
+    "spot_check": {
+      "cells": 30,
+      "seed": 11
+    }
+  },
+  "fits_anything": false,
+  "generated_utc": "2026-12-17T05:21:21+00:00",
+  "lab_coverage": {
+    "best_excluded": [
+      {
+        "coverage": 0.5592,
+        "labname": "-lymphs",
+        "non_numeric": 0,
+        "repeatable": 0.1028,
+        "results": 1104,
+        "stays": 892,
+        "stays_with_two_or_more": 164
+      },
+      {
+        "coverage": 0.5586,
+        "labname": "-monos",
+        "non_numeric": 0,
+        "repeatable": 0.1028,
+        "results": 1103,
+        "stays": 891,
+        "stays_with_two_or_more": 164
+      },
+      {
+        "coverage": 0.5542,
+        "labname": "MPV",
+        "non_numeric": 0,
+        "repeatable": 0.1517,
+        "results": 1199,
+        "stays": 884,
+        "stays_with_two_or_more": 242
+      },
+      {
+        "coverage": 0.5367,
+        "labname": "magnesium",
+        "non_numeric": 0,
+        "repeatable": 0.1599,
+        "results": 1236,
+        "stays": 856,
+        "stays_with_two_or_more": 255
+      },
+      {
+        "coverage": 0.5248,
+        "labname": "bedside glucose",
+        "non_numeric": 4,
+        "repeatable": 0.4564,
+        "results": 5090,
+        "stays": 837,
+        "stays_with_two_or_more": 728
+      }
+    ],
+    "count_clearing_threshold": 18,
+    "coverage_curve": {
+      "clearing_50_percent": 26,
+      "clearing_60_percent": 18,
+      "clearing_70_percent": 18,
+      "clearing_80_percent": 16,
+      "clearing_90_percent": 6
+    },
+    "distinct_labnames_in_window": 129,
+    "names_clearing_threshold": [
+      "BUN",
+      "Hct",
+      "Hgb",
+      "MCH",
+      "MCHC",
+      "MCV",
+      "RBC",
+      "RDW",
+      "WBC x 1000",
+      "anion gap",
+      "bicarbonate",
+      "calcium",
+      "chloride",
+      "creatinine",
+      "glucose",
+      "platelets x 1000",
+      "potassium",
+      "sodium"
+    ],
+    "selected": [
+      {
+        "coverage": 0.9285,
+        "labname": "sodium",
+        "non_numeric": 0,
+        "repeatable": 0.3373,
+        "results": 2579,
+        "stays": 1481,
+        "stays_with_two_or_more": 538
+      },
+      {
+        "coverage": 0.926,
+        "labname": "creatinine",
+        "non_numeric": 5,
+        "repeatable": 0.3166,
+        "results": 2375,
+        "stays": 1477,
+        "stays_with_two_or_more": 505
+      },
+      {
+        "coverage": 0.926,
+        "labname": "BUN",
+        "non_numeric": 0,
+        "repeatable": 0.316,
+        "results": 2367,
+        "stays": 1477,
+        "stays_with_two_or_more": 504
+      },
+      {
+        "coverage": 0.9191,
+        "labname": "glucose",
+        "non_numeric": 1,
+        "repeatable": 0.3216,
+        "results": 2451,
+        "stays": 1466,
+        "stays_with_two_or_more": 513
+      },
+      {
+        "coverage": 0.9185,
+        "labname": "potassium",
+        "non_numeric": 0,
+        "repeatable": 0.3824,
+        "results": 2739,
+        "stays": 1465,
+        "stays_with_two_or_more": 610
+      },
+      {
+        "coverage": 0.9129,
+        "labname": "chloride",
+        "non_numeric": 3,
+        "repeatable": 0.3166,
+        "results": 2375,
+        "stays": 1456,
+        "stays_with_two_or_more": 505
+      },
+      {
+        "coverage": 0.8947,
+        "labname": "calcium",
+        "non_numeric": 0,
+        "repeatable": 0.306,
+        "results": 2294,
+        "stays": 1427,
+        "stays_with_two_or_more": 488
+      },
+      {
+        "coverage": 0.8909,
+        "labname": "Hct",
+        "non_numeric": 0,
+        "repeatable": 0.294,
+        "results": 2240,
+        "stays": 1421,
+        "stays_with_two_or_more": 469
+      },
+      {
+        "coverage": 0.8771,
+        "labname": "Hgb",
+        "non_numeric": 0,
+        "repeatable": 0.311,
+        "results": 2336,
+        "stays": 1399,
+        "stays_with_two_or_more": 496
+      },
+      {
+        "coverage": 0.8721,
+        "labname": "WBC x 1000",
+        "non_numeric": 0,
+        "repeatable": 0.2282,
+        "results": 1912,
+        "stays": 1391,
+        "stays_with_two_or_more": 364
+      },
+      {
+        "coverage": 0.8652,
+        "labname": "bicarbonate",
+        "non_numeric": 9,
+        "repeatable": 0.3028,
+        "results": 2248,
+        "stays": 1380,
+        "stays_with_two_or_more": 483
+      },
+      {
+        "coverage": 0.8608,
+        "labname": "platelets x 1000",
+        "non_numeric": 8,
+        "repeatable": 0.2332,
+        "results": 1914,
+        "stays": 1373,
+        "stays_with_two_or_more": 372
+      },
+      {
+        "coverage": 0.8533,
+        "labname": "RBC",
+        "non_numeric": 11,
+        "repeatable": 0.2263,
+        "results": 1878,
+        "stays": 1361,
+        "stays_with_two_or_more": 361
+      },
+      {
+        "coverage": 0.8345,
+        "labname": "MCV",
+        "non_numeric": 0,
+        "repeatable": 0.2251,
+        "results": 1846,
+        "stays": 1331,
+        "stays_with_two_or_more": 359
+      },
+      {
+        "coverage": 0.8339,
+        "labname": "MCHC",
+        "non_numeric": 0,
+        "repeatable": 0.2238,
+        "results": 1842,
+        "stays": 1330,
+        "stays_with_two_or_more": 357
+      },
+      {
+        "coverage": 0.8069,
+        "labname": "MCH",
+        "non_numeric": 0,
+        "repeatable": 0.2182,
+        "results": 1784,
+        "stays": 1287,
+        "stays_with_two_or_more": 348
+      },
+      {
+        "coverage": 0.7906,
+        "labname": "RDW",
+        "non_numeric": 0,
+        "repeatable": 0.2082,
+        "results": 1745,
+        "stays": 1261,
+        "stays_with_two_or_more": 332
+      },
+      {
+        "coverage": 0.7129,
+        "labname": "anion gap",
+        "non_numeric": 2,
+        "repeatable": 0.2627,
+        "results": 1880,
+        "stays": 1137,
+        "stays_with_two_or_more": 419
+      }
+    ],
+    "threshold": 0.7
+  },
+  "milestone": "M2",
+  "missingness": {
+    "best": [
+      {
+        "column": "mean_heartrate",
+        "missing": 52,
+        "share": 3.3
+      },
+      {
+        "column": "last_heartrate",
+        "missing": 52,
+        "share": 3.3
+      },
+      {
+        "column": "slope_heartrate",
+        "missing": 52,
+        "share": 3.3
+      },
+      {
+        "column": "admissionheight",
+        "missing": 29,
+        "share": 1.8
+      },
+      {
+        "column": "unitadmitsource",
+        "missing": 6,
+        "share": 0.4
+      }
+    ],
+    "columns_complete": 37,
+    "columns_with_blanks": 36,
+    "rows_with_no_blank_at_all": 778,
+    "worst": [
+      {
+        "column": "last_anion_gap",
+        "missing": 459,
+        "share": 28.8
+      },
+      {
+        "column": "last_rdw",
+        "missing": 334,
+        "share": 20.9
+      },
+      {
+        "column": "last_mch",
+        "missing": 308,
+        "share": 19.3
+      },
+      {
+        "column": "last_mchc",
+        "missing": 265,
+        "share": 16.6
+      },
+      {
+        "column": "last_mcv",
+        "missing": 264,
+        "share": 16.6
+      },
+      {
+        "column": "last_rbc",
+        "missing": 243,
+        "share": 15.2
+      },
+      {
+        "column": "last_platelets_x_1000",
+        "missing": 228,
+        "share": 14.3
+      },
+      {
+        "column": "last_bicarbonate",
+        "missing": 220,
+        "share": 13.8
+      }
+    ]
+  },
+  "pre_admission_sensitivity": {
+    "earliest_offset_days": 47.5,
+    "earliest_offset_minutes": -68394,
+    "rows_before_unit_admission": 69586,
+    "rows_predating_this_hospital_stay": 23529,
+    "rows_within_this_hospital_stay": 46057,
+    "share_predating_this_hospital_stay": 33.8,
+    "stays_affected_if_admitted": 929,
+    "stays_with_pre_admission_results": 1257,
+    "used_by_any_feature": false
+  },
+  "snapshot_id": "eicu-crd-demo-2.0",
+  "splits": {
+    "folds": 5,
+    "grouped_by": "uniquepid",
+    "hospital_holdout": {
+      "hospitals_held_out": 36,
+      "hospitals_total": 186,
+      "patients_at_more_than_one_hospital": 10,
+      "patients_removed_from_holdout": 5,
+      "share_of_cohort": 19.7,
+      "stays_held_out": 314,
+      "stays_in_held_hospitals": 320,
+      "stays_returned_to_training": 6
+    },
+    "patients_per_fold": [
+      261,
+      262,
+      262,
+      263,
+      263
+    ],
+    "seed": 7,
+    "stays_per_fold": [
+      319,
+      319,
+      319,
+      319,
+      319
+    ],
+    "stays_per_training_fold": [
+      1276,
+      1276,
+      1276,
+      1276,
+      1276
+    ]
+  },
+  "superseded_figures": [
+    {
+      "corrected_to": "36",
+      "figure": "35",
+      "where": "Plan 02, D7: hospitals held out",
+      "why": "The plan quoted a probe that took hospitals until it reached 20% of the cohort and stopped at 35. The committed rule adds a whole hospital at a time until the share is reached, which takes one more."
+    },
+    {
+      "corrected_to": "19.7%",
+      "figure": "20.1%",
+      "where": "Plan 02, D7: share of the cohort held out",
+      "why": "The probe did not yet remove the stays of patients seen at more than one hospital. Six such stays return to the training side, so the held-out share is 314 of 1,595 rather than 320."
+    }
+  ],
+  "vital_coverage": {
+    "aggregated": [
+      "heartrate",
+      "sao2",
+      "respiration"
+    ],
+    "aggregates_each": [
+      "count",
+      "min",
+      "max",
+      "mean",
+      "last",
+      "slope"
+    ],
+    "heartrate_coverage": 0.9674,
+    "heartrate_readings_per_stay": {
+      "max_readings": 289.0,
+      "median_readings": 285.0,
+      "min_readings": 3.0,
+      "p90_readings": 288.0
+    },
+    "rows_in_window": 1828598,
+    "signals": [
+      {
+        "coverage": 0.9674,
+        "median_readings_per_stay": 285.0,
+        "readings": 422698,
+        "repeatable": 0.9674,
+        "signal": "heartrate",
+        "stays": 1543,
+        "stays_with_two_or_more": 1543
+      },
+      {
+        "coverage": 0.9618,
+        "median_readings_per_stay": 275.0,
+        "readings": 380188,
+        "repeatable": 0.9599,
+        "signal": "sao2",
+        "stays": 1534,
+        "stays_with_two_or_more": 1531
+      },
+      {
+        "coverage": 0.8909,
+        "median_readings_per_stay": 282.0,
+        "readings": 375233,
+        "repeatable": 0.8897,
+        "signal": "respiration",
+        "stays": 1421,
+        "stays_with_two_or_more": 1419
+      },
+      {
+        "coverage": 0.474,
+        "median_readings_per_stay": 278.0,
+        "readings": 186681,
+        "repeatable": 0.4708,
+        "signal": "st2",
+        "stays": 756,
+        "stays_with_two_or_more": 751
+      },
+      {
+        "coverage": 0.4489,
+        "median_readings_per_stay": 276.0,
+        "readings": 173592,
+        "repeatable": 0.4458,
+        "signal": "st1",
+        "stays": 716,
+        "stays_with_two_or_more": 711
+      },
+      {
+        "coverage": 0.432,
+        "median_readings_per_stay": 275.0,
+        "readings": 166516,
+        "repeatable": 0.4301,
+        "signal": "st3",
+        "stays": 689,
+        "stays_with_two_or_more": 686
+      },
+      {
+        "coverage": 0.1843,
+        "median_readings_per_stay": 244.5,
+        "readings": 61996,
+        "repeatable": 0.1824,
+        "signal": "systemicsystolic",
+        "stays": 294,
+        "stays_with_two_or_more": 291
+      },
+      {
+        "coverage": 0.1354,
+        "median_readings_per_stay": 232.5,
+        "readings": 44575,
+        "repeatable": 0.1342,
+        "signal": "cvp",
+        "stays": 216,
+        "stays_with_two_or_more": 214
+      },
+      {
+        "coverage": 0.0439,
+        "median_readings_per_stay": 249.5,
+        "readings": 15529,
+        "repeatable": 0.0433,
+        "signal": "pasystolic",
+        "stays": 70,
+        "stays_with_two_or_more": 69
+      },
+      {
+        "coverage": 0.0044,
+        "median_readings_per_stay": 266.0,
+        "readings": 1590,
+        "repeatable": 0.0038,
+        "signal": "icp",
+        "stays": 7,
+        "stays_with_two_or_more": 6
+      }
+    ]
+  },
+  "window": {
+    "earliest_lab_used": 0,
+    "end_minute": 1440,
+    "lab_results_in_window": 75481,
+    "latest_lab_used": 1440,
+    "start_minute": 0,
+    "vital_rows_in_window": 424818
+  }
+}

@@ -5,8 +5,8 @@ the hard way: figures computed in code stayed correct, figures typed into
 README files and case studies drifted away from them. Bedline starts with the
 check rather than retrofitting it.
 
-reports/cohort-audit.json is the single source for every quantity. Two checks
-run in opposite directions:
+reports/cohort-audit.json and reports/feature-audit.json are together the
+single source for every quantity. Two checks run in opposite directions:
 
   * every published figure must appear in the prose, formatted as published;
   * every grouped number in the prose (1,234 and larger) must be a figure the
@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from bedline import audit
+from bedline import audit, coverage
 
 REPO_ROOT = audit.REPO_ROOT
 README = REPO_ROOT / "README.md"
@@ -37,18 +37,25 @@ PLANS_DIR = REPO_ROOT / "docs" / "plans"
 #: is unbuilt; `PendingPlansAreDeclared` below makes this list and the status
 #: pills agree, so a plan cannot be marked built while its figures go unchecked,
 #: and cannot be quietly exempted while claiming to be finished.
-PENDING_PLANS = {"plan-02-feature-table.html"}
+PENDING_PLANS: set[str] = set()
 
 #: Pills a plan is allowed to wear, newest state last.
 PILL_VOCABULARY = (
     "Awaiting your approval",
     "Approved · M1 in progress",
     "M1 built · cohort audited",
+    "Approved · M2 in progress",
+    "M2 built · features and folds",
 )
 
 #: Numbers that are allowed in prose without being audit figures: calendar
-#: years, and the contract constants that are decisions rather than findings.
-ALLOWED_NON_FIGURES = {1440, 2014, 2015, 2026, 2027}
+#: years, the contract constants that are decisions rather than findings, and
+#: the offsets in the sample error messages the plans print. Those are minutes
+#: in an invented stay -- 1,441 is one minute past the boundary, 4,320 is day
+#: three, 5,760 day four -- written to show what a refusal reads like. They are
+#: listed one by one rather than exempting code blocks wholesale, so that a real
+#: figure smuggled into an example still fails the check.
+ALLOWED_NON_FIGURES = {1440, 1441, 2014, 2015, 2026, 2027, 4320, 5760, 8215}
 
 #: (dotted path into the report, format spec, documents that must carry it)
 PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
@@ -77,7 +84,35 @@ PUBLISHED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("measurement_rate.quietest_hour_results", "{:,}", ("plan",)),
     ("first_day_density.median_results_per_stay", "{:,}", ("plan",)),
     ("first_day_density.median_distinct_names_per_stay", "{:,}", ("plan",)),
+    # M2. The feature table, the folds, and the two measurements that decided
+    # the shape of the table against what Plan 01 had sketched.
+    ("features.feature_table.rows", "{:,}", ("readme", "plan")),
+    ("features.feature_table.columns", "{:d}", ("readme", "plan")),
+    ("features.cell_shape.stay_and_test_pairs", "{:,}", ("readme", "plan")),
+    ("features.cell_shape.pairs_with_one_result", "{:,}", ("readme", "plan")),
+    ("features.cell_shape.share_with_one_result", "{:.1f}", ("readme", "plan")),
+    ("features.lab_coverage.distinct_labnames_in_window", "{:d}", ("plan",)),
+    ("features.lab_coverage.count_clearing_threshold", "{:d}", ("readme", "plan")),
+    (
+        "features.vital_coverage.heartrate_readings_per_stay.median_readings",
+        "{:.0f}",
+        ("readme", "plan"),
+    ),
+    ("features.missingness.rows_with_no_blank_at_all", "{:,}", ("readme", "plan")),
+    ("features.splits.hospital_holdout.hospitals_held_out", "{:d}", ("plan",)),
+    ("features.splits.hospital_holdout.stays_held_out", "{:,}", ("plan",)),
+    ("features.splits.hospital_holdout.share_of_cohort", "{:.1f}", ("plan",)),
+    ("features.splits.hospital_holdout.patients_at_more_than_one_hospital", "{:d}", ("plan",)),
+    ("features.pre_admission_sensitivity.rows_before_unit_admission", "{:,}", ("plan",)),
+    ("features.pre_admission_sensitivity.share_predating_this_hospital_stay", "{:.1f}", ("plan",)),
+    ("features.pre_admission_sensitivity.earliest_offset_days", "{:.1f}", ("plan",)),
 )
+
+
+def reports() -> dict[str, Any]:
+    """Both audits as one tree. M1 figures keep their paths; M2 figures sit
+    under `features`, so a path says which milestone produced the number."""
+    return {**audit.load_report(), "features": coverage.load_report()}
 
 
 def plans() -> list[Path]:
@@ -137,16 +172,40 @@ class ReportIsPresent(unittest.TestCase):
             "run `uv run bedline audit`",
         )
 
-    def test_the_report_is_valid_json_and_names_its_milestone(self):
+    def test_the_feature_audit_is_committed(self):
+        self.assertTrue(
+            coverage.REPORT_PATH.exists(),
+            f"{coverage.REPORT_PATH} holds every M2 figure; run `uv run bedline features`",
+        )
+
+    def test_the_reports_are_valid_json_and_name_their_milestones(self):
         report = json.loads(audit.REPORT_PATH.read_text(encoding="utf-8"))
         self.assertEqual(report["milestone"], "M1")
         self.assertTrue(report["fits_nothing"])
+        feature = json.loads(coverage.REPORT_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(feature["milestone"], "M2")
+        self.assertFalse(feature["fits_anything"])
+
+    def test_both_reports_describe_the_same_snapshot(self):
+        """A figure from one snapshot and a figure from another must never sit
+        in the same sentence."""
+        self.assertEqual(
+            json.loads(audit.REPORT_PATH.read_text(encoding="utf-8"))["snapshot"]["snapshot_id"],
+            json.loads(coverage.REPORT_PATH.read_text(encoding="utf-8"))["snapshot_id"],
+        )
+
+    def test_the_feature_table_covers_the_audited_cohort(self):
+        """The two reports agree on how many stays there are, or one is stale."""
+        self.assertEqual(
+            coverage.load_report()["feature_table"]["rows"],
+            audit.load_report()["cohort"]["stays"],
+        )
 
 
 class PublishedFiguresAppearInProse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = audit.load_report()
+        cls.report = reports()
         cls.documents = {"readme": README.read_text(encoding="utf-8")}
         for plan in plans():
             if plan.name in PENDING_PLANS:
@@ -176,7 +235,7 @@ class PublishedFiguresAppearInProse(unittest.TestCase):
 class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.known = collect_report_numbers(audit.load_report(), set()) | ALLOWED_NON_FIGURES
+        cls.known = collect_report_numbers(reports(), set()) | ALLOWED_NON_FIGURES
 
     def _grouped_numbers(self, text: str) -> set[int]:
         return {

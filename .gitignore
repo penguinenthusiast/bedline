@@ -6,3 +6,8 @@ __pycache__/
 # rebuilds it from PhysioNet and verifies it against the committed manifest.
 data/snapshot/*/*.csv.gz
 .venv/
+
+# Derived data: rebuildable with `uv run bedline features`, and ODbL share-alike
+# applies to a derived database. folds.csv IS committed -- which patient landed in
+# which fold is a result M3 reports from, not an implementation detail.
+data/features/*.parquet

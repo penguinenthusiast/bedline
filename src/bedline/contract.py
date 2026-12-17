@@ -136,6 +136,92 @@ DISCHARGE_TIME_COLUMNS: frozenset[str] = frozenset(
 #: Whole tables that exist only at discharge time.
 DISCHARGE_TIME_TABLES: frozenset[str] = frozenset({"apachePatientResult"})
 
+# ---------------------------------------------------------------------------
+# M2, the feature table. Plan 02 decides each of these from a measurement; the
+# decision number is named beside it, and the figure that settled it is in
+# reports/feature-audit.json.
+# ---------------------------------------------------------------------------
+
+#: D1. The laboratory tests at least 70% of the cohort actually has. The
+#: coverage curve is flat between 60% and 70%, so this threshold is where the
+#: data stops offering more rather than a round number. Held here, and checked
+#: against the snapshot by tests/test_features.py: if a refresh moves coverage,
+#: the list has to be re-decided rather than silently drifting.
+LAB_FEATURES: tuple[str, ...] = (
+    "sodium",
+    "BUN",
+    "creatinine",
+    "glucose",
+    "potassium",
+    "chloride",
+    "calcium",
+    "Hct",
+    "Hgb",
+    "WBC x 1000",
+    "bicarbonate",
+    "platelets x 1000",
+    "RBC",
+    "MCV",
+    "MCHC",
+    "MCH",
+    "RDW",
+    "anion gap",
+)
+
+#: The coverage a laboratory test must clear to earn a column (D1).
+LAB_COVERAGE_THRESHOLD = 0.70
+
+#: D3. The monitor signals dense enough for six aggregates each: measured at
+#: 96.7%, 96.2% and 89.1% of the cohort, with a median of 285 readings a stay.
+VITAL_FEATURES: tuple[str, ...] = ("heartrate", "sao2", "respiration")
+
+#: The aggregates computed for each of those, inside the window only.
+VITAL_AGGREGATES: tuple[str, ...] = ("count", "min", "max", "mean", "last", "slope")
+
+#: D4. Signals too sparse to carry a number, kept as the fact that a device was
+#: in place and producing readings during the first day. Column name -> the
+#: eICU columns it is read from. ST-segment monitoring is three leads and the
+#: flag is true if any of them reported, because the question is whether the
+#: monitoring was running, not which lead happened to be charted.
+DEVICE_FLAGS: dict[str, tuple[str, ...]] = {
+    "has_arterial_line": ("systemicsystolic",),
+    "has_central_line": ("cvp",),
+    "has_pa_catheter": ("pasystolic",),
+    "has_icp_monitor": ("icp",),
+    "has_st_monitoring": ("st1", "st2", "st3"),
+}
+
+#: Admission-time columns from `patient`. Every one of these is settled before
+#: the patient reaches the unit, so none can reach past the prediction time.
+ADMISSION_FEATURES: tuple[str, ...] = (
+    "age_years",
+    "age_is_capped",
+    "gender",
+    "unittype",
+    "unitstaytype",
+    "unitadmitsource",
+    "admissionweight",
+    "admissionheight",
+    "unitvisitnumber",
+    "hospital_admit_offset",
+)
+
+#: Counts of how much measuring happened in the window.
+INTENSITY_FEATURES: tuple[str, ...] = (
+    "lab_results_in_window",
+    "distinct_labs_in_window",
+    "vital_readings_in_window",
+)
+
+#: D7. Evaluation splits. Five folds grouped by patient is the contracted one;
+#: the hospital-held-out split is a second, stricter report.
+N_FOLDS = 5
+FOLD_SEED = 7
+HOSPITAL_HOLDOUT_SHARE = 0.20
+
+#: A column the feature table must never carry: it is the answer.
+LABEL_COLUMN = "remaining_stay_days"
+
 
 # ---------------------------------------------------------------------------
 # Errors. Each one names a rung of the boundary ladder in Plan 01.
@@ -164,6 +250,10 @@ class LeakageError(ContractError):
 
 class ProtocolError(ContractError):
     """The headline metric or horizon differs from the one fixed in advance."""
+
+
+class FeatureError(ContractError):
+    """The feature table is not the shape the contract says it is."""
 
 
 # ---------------------------------------------------------------------------
@@ -341,6 +431,73 @@ def assert_headline_metric(metric: str) -> None:
     if metric != CONTRACT.headline_metric:
         raise ProtocolError(
             f"headline metric {metric!r} differs from the contract's {CONTRACT.headline_metric!r}"
+        )
+
+
+def feature_columns() -> tuple[str, ...]:
+    """Every column the feature table carries, in order. The label is not here."""
+    labs = tuple(f"{part}_{_slug(name)}" for name in LAB_FEATURES for part in ("last", "measured"))
+    vitals = tuple(
+        f"{aggregate}_{signal}" for signal in VITAL_FEATURES for aggregate in VITAL_AGGREGATES
+    )
+    return (
+        (STAY_KEY,) + ADMISSION_FEATURES + labs + vitals + tuple(DEVICE_FLAGS) + INTENSITY_FEATURES
+    )
+
+
+def _slug(labname: str) -> str:
+    """A SQL-safe column suffix for a laboratory name such as 'WBC x 1000'."""
+    out = []
+    for character in labname.lower():
+        out.append(character if character.isalnum() else "_")
+    slug = "".join(out)
+    while "__" in slug:
+        slug = slug.replace("__", "_")
+    return slug.strip("_")
+
+
+def assert_no_label_column(columns: Iterable[str]) -> None:
+    """The feature table may not carry the answer (Plan 02, "What gets built").
+
+    Keeping the label in another file costs one join and removes a whole class
+    of accident, starting with a careless SELECT *.
+    """
+    present = sorted(c for c in columns if c == LABEL_COLUMN or c.startswith("remaining_"))
+    if present:
+        raise FeatureError(
+            f"feature table carries {present[0]!r}, which is the label; "
+            "it belongs in labels.parquet, joined only when a score is computed"
+        )
+
+
+def assert_feature_table_shape(columns: Sequence[str], rows: int, *, expected_rows: int) -> None:
+    """One row per eligible stay, and exactly the columns the contract names."""
+    assert_no_label_column(columns)
+    assert_feature_sources(columns)
+    expected = feature_columns()
+    if tuple(columns) != expected:
+        missing = [c for c in expected if c not in columns]
+        extra = [c for c in columns if c not in expected]
+        raise FeatureError(
+            f"feature table has {len(columns)} columns, the contract names {len(expected)}"
+            + (f"; missing {missing[:3]}" if missing else "")
+            + (f"; unexpected {extra[:3]}" if extra else "")
+        )
+    if rows != expected_rows:
+        raise FeatureError(f"feature table has {rows} rows; the cohort holds {expected_rows} stays")
+
+
+def assert_fitted_inside_fold(fitted_on_rows: int, training_fold_rows: int) -> None:
+    """Rung 5: a fitted step may only see the training fold.
+
+    M2 fits nothing, so M2 cannot break this. It writes the assertion down and
+    tests it, so that M3 has something to call rather than a convention to
+    remember.
+    """
+    if fitted_on_rows != training_fold_rows:
+        raise LeakageError(
+            f"imputation was fitted on {fitted_on_rows} rows; "
+            f"the training fold holds {training_fold_rows}"
         )
 
 
