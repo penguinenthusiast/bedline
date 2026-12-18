@@ -379,6 +379,32 @@ class ProseCarriesNoFigureTheAuditLacks(unittest.TestCase):
             )
 
 
+class ScreenReaderTextAgreesWithWhatIsShown(unittest.TestCase):
+    """`strip_markup` drops attributes, so every other test here is blind to the
+    text a screen reader speaks. A figure in an aria-label, alt or title must
+    appear in the visible text of the same section, or the two audiences are
+    told different numbers. The opening scene once said 19.88 to a screen
+    reader and 20.36 to everyone else; 19.88 is a real figure, so nothing
+    else here could notice it was attached to the wrong claim."""
+
+    FIGURE = re.compile(r"\d+\.\d+|\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?%")
+    SPOKEN = re.compile(r'\b(?:aria-label|alt|title)="([^"]*)"')
+
+    def test_every_spoken_figure_is_also_shown(self):
+        html = CASE_STUDY.read_text(encoding="utf-8")
+        sections = re.findall(r"<section\b.*?</section>", html, flags=re.S)
+        self.assertGreater(len(sections), 0)
+        checked = 0
+        for section in sections:
+            shown = strip_markup(section)
+            for spoken in self.SPOKEN.findall(section):
+                for figure in self.FIGURE.findall(spoken):
+                    checked += 1
+                    with self.subTest(figure=figure, spoken=spoken[:80]):
+                        self.assertRegex(shown, rf"(?<![\d.,]){re.escape(figure)}(?![\d])")
+        self.assertGreater(checked, 0, "no spoken figures found; the pattern has gone stale")
+
+
 class CorrectionsReachTheReportTheyCorrect(unittest.TestCase):
     """Each milestone keeps a list of figures it published and later recomputed,
     so a correction stays on the record instead of being overwritten in silence.
