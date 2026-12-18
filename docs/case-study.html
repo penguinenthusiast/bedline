@@ -171,8 +171,56 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
   .js .rise { opacity: 1; transform: none; }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="bathhouse/reader.css">
+<script defer src="bathhouse/reader.js"></script>
 </head>
-<body>
+<body data-room="bedline">
+<!-- bathhouse:begin -->
+<div id="study-start" class="bh-cover" data-project="bedline">
+  <div class="bh-landscape" aria-hidden="true">
+    <div class="bh-painting">
+      <img class="bh-art" src="bathhouse/bath.jpg" fetchpriority="high" alt="">
+      <canvas class="bh-air" width="1200" height="675"></canvas>
+      <img class="bh-friend" alt="" src="bathhouse/paper-lantern.png">
+      <img class="bh-visitor" alt="" src="bathhouse/moth-spirit.png">
+    </div>
+  </div>
+  <div class="bh-bar">
+    <a class="bh-home" href="#study-start"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>The resting hall</span></a>
+    <span class="bh-current">Bedline</span>
+    <button class="bh-contents" aria-haspopup="dialog" aria-label="Contents" data-open="chapters"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg><span>Contents</span></button>
+    <button class="bh-quiet" aria-pressed="false" aria-label="Quiet mode"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
+    <i class="bh-progress"></i>
+  </div>
+  <div class="bh-copy">
+    <div class="bh-eyeline"><i></i>Case study 05 &nbsp;·&nbsp; Critical-care operations</div>
+    <div class="bh-title">Bedline<svg class="bh-seal" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 40q25-16 50 0 3 12-4 16-21 7-42 0-7-4-4-16z"/><path d="M16 37q16 9 32 0"/><path d="M30 25c-7-5-3-11 1-13 5-3 2-8-2-10"/><circle cx="42" cy="11" r="2.1" fill="currentColor" stroke="none"/></svg></div>
+    <svg class="bh-swash" aria-hidden="true" viewBox="0 0 310 13"><path d="M0 7Q8 2 24 3L206 1l96 3-59 1 67 3-118-1 45 3-163-1-53 3Z"/><path d="M12 11L278 8 42 12Z"/></svg>
+    <p>If we could predict how long each patient will stay, how many hospital beds would that actually save?</p>
+    <div class="bh-actions"><a href="#short-version">Start reading <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><a href="#s5">See results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <button class="bh-host" data-open="guide" aria-haspopup="dialog"><img alt="" src="bathhouse/lantern.png"><span><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Ask the lantern spirit</span></button>
+  <svg class="bh-edge" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10q55-6 135-4l-9 1 89-2 80 2 73-2 116 5-32-2 192 5 90-2 17 1 48-4 79-1 50-3 94 2-14-1 109 3 57-2 122 5-15-2 159 1v16H0Z"/></svg>
+</div>
+<div class="bh-summary" id="short-version">
+  <div class="bh-intro"><div class="bh-label"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</div><h2>Six beds hiding in the uncertainty</h2><p>Used the normal way — one predicted number per patient — the model says a ward needs 13.81 beds. The same patients really fill 19.88. The missing six were never in the prediction; they were in how wrong it can be.</p></div>
+  <div class="bh-figure"><div class="bh-label">Beds filled over one simulated year</div><div class="bh-bedrow"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="half" style="--fill:81%"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bh-bedlabel"><span>Using the model’s predictions</span><b>13.81</b></div><div class="bh-bedrow"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="half" style="--fill:88%"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bh-bedlabel"><span>What really happens</span><b>19.88</b></div><div class="bh-gapwrap"><i class="bh-gap" style="width:21.7%;margin-left:49.3%"></i><span>six beds the prediction never saw</span></div>
+    <details><summary>How to read this figure</summary><p>Twenty-eight lanterns, one per bed; a lit lantern is a bed in use. Both rows take the same eight arrivals a day for a year. The only difference is whether each patient’s stay is the single number the model predicted, or the stay that patient really had.</p></details>
+  </div>
+</div>
+<dialog class="bh-dialog" id="chapters" aria-labelledby="bh-contents-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-label">Case study 05 &nbsp;·&nbsp; Bedline</div><h2 id="bh-contents-title">Contents</h2>
+  <nav aria-label="Jump to chapter"><a class="bh-first" href="#short-version"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</a><ol><li><a href="#overview"><small>00</small>Overview</a></li><li><a href="#s1"><small>01</small>The decision</a></li><li><a href="#s2"><small>02</small>The data</a></li><li><a href="#s3"><small>03</small>The boundary</a></li><li><a href="#s4"><small>04</small>The model</a></li><li><a href="#s5"><small>05</small>What it is worth</a></li><li><a href="#s6"><small>06</small>Where it earns its place</a></li><li><a href="#s7"><small>07</small>Limits</a></li><li><a href="#s8"><small>08</small>Where I was wrong</a></li><li><a href="#s9"><small>09</small>Try it</a></li></ol></nav>
+  <button class="bh-ask" data-open="guide"><img src="bathhouse/lantern.png" alt="">Ask the lantern spirit <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</dialog>
+<dialog class="bh-dialog" id="guide" aria-labelledby="bh-guide-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-guide-head"><img src="bathhouse/lantern.png" alt=""><div><div class="bh-label">Bedline</div><h2 id="bh-guide-title">A reader’s guide</h2></div></div>
+  <dl><div><dt>Length of stay</dt><dd>How long a patient stays in intensive care, from admission to discharge.</dd></div><div><dt>Point estimate</dt><dd>A single predicted number, carrying no sense of how wrong it might be.</dd></div><div><dt>Occupancy</dt><dd>How many beds are in use at once. It depends both on how long people stay and on how often they arrive.</dd></div><div><dt>Simulation</dt><dd>Running a year of invented admissions many times over, to see the range of bed counts that could follow.</dd></div></dl><nav class="bh-jumps" aria-label="Reading shortcuts"><a href="#s3">How it works <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#s5">Results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#s7">Limits <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></nav>
+</dialog>
+<!-- bathhouse:end -->
 <script>document.documentElement.className = "js";</script>
 
 <div id="progress" role="presentation"></div>
@@ -192,6 +240,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 </nav>
 
 <div class="wrap">
+  <div class="bh-pages">
 
   <header class="mast" id="overview">
     <p class="eyebrow">Project 05 &middot; Bedline &middot; Critical-care operations</p>
@@ -260,6 +309,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s3" aria-labelledby="h3x">
     <div class="sect-head rise"><span class="n">03</span><h2 id="h3x">The boundary</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/paper-lantern.png"><div><strong>How the test works</strong>A prediction and a plan are different things. Knowing roughly when each guest will leave is not the same as knowing how many beds to keep.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">A stay-length model is the easiest kind of model to cheat at, because the answer leaves fingerprints all over the record. Discharge planning notes, the last lab drawn, the fact that monitoring thinned out &mdash; any of it will tell you the stay is ending, and a model that reads them scores beautifully and is worth nothing at hour 24, when none of them exist yet.</p>
       <p>So the boundary came first, as a written contract with error messages, before a single feature was built. Every value a feature may use carries an offset in minutes from unit admission, and must fall inside <strong>[0, 1,440]</strong>. The window held <strong>75,481</strong> lab results and <strong>424,818</strong> vital-sign rows, and the feature table is <strong>73</strong> columns over <strong>1,595</strong> rows.</p>
@@ -298,6 +348,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s5" aria-labelledby="h5x">
     <div class="sect-head rise"><span class="n">05</span><h2 id="h5x">What it is worth</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/lantern.png"><div><strong>Reading the results</strong>Compare the two rows. Same patients, same arrivals; the only change is whether each stay is one number or a range.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">Here is the question the whole project exists to answer. Take a unit admitting 8 patients a day, run it for a year, 200 times, and count beds. The simulation fits nothing &mdash; it reads the estimates the model already committed to a file and resamples the errors it actually made.</p>
       <p>Four ways of supplying how long each patient stays. The first is the control: the stays that really happened.</p>
@@ -366,6 +417,7 @@ footer.end { border-top: 2px solid var(--ink); margin-top: clamp(40px, 6vw, 72px
 
   <section class="sect" id="s7" aria-labelledby="h7x">
     <div class="sect-head rise"><span class="n">07</span><h2 id="h7x">What this cannot do</h2></div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/moth-spirit.png"><div><strong>What to keep in mind</strong>An average tells you where the middle is. It says nothing about how far the edges reach — and beds are filled by the edges.</div></aside><!-- note:end -->
     <div class="prose">
       <p class="first">One limit matters more than the rest, and it is structural rather than fixable. The demo carries a discharge year and a time of day but no date, so no admission timeline can be rebuilt from it &mdash; which means <strong>there is no real occupancy series anywhere in this project to compare a simulated one against</strong>. Every occupancy figure here is the consequence of assumptions I declared, not a claim checked against a ward that existed.</p>
       <p>That is why the word <em>forecast</em> never appears over a result, and why a function in the contract refuses any text that uses it over one. Little's law checks the arithmetic; nothing available checks the premises.</p>
@@ -458,7 +510,7 @@ uv run bedline simulate     # run the declared scenarios, write the simulation a
     <span>Bedline &middot; four milestones and this case study &middot; 17 December 2026</span>
     <span>eICU-CRD demo v2.0 via PhysioNet, under Open Data Commons Open Database License &middot; snapshot eicu-crd-demo-2.0</span>
   </footer>
-
+  </div>
 </div>
 
 <script>
