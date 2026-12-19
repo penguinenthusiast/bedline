@@ -241,8 +241,52 @@ tr.best th[scope="row"] { font-weight: 700; }
 /* The sample error sits under the prose it belongs to, not in the number column. */
 .rung .err { grid-column: 2 / -1; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="../bathhouse/reader.css">
+<style>/* The plan's "Where this step sits" section shares the id the case studies give their progress bar. */
+[data-room] section#progress{display:grid}</style>
+<script defer src="../bathhouse/reader.js"></script>
 </head>
-<body>
+<body data-room="bedline">
+<!-- bathhouse:begin -->
+<div id="study-start" class="bh-cover" data-project="bedline">
+  <div class="bh-landscape" aria-hidden="true">
+    <div class="bh-painting">
+      <img class="bh-art" src="../bathhouse/bath.jpg" fetchpriority="high" alt="">
+      <canvas class="bh-air" width="1200" height="675"></canvas>
+      <img class="bh-friend" alt="" src="../bathhouse/paper-lantern.png">
+      <img class="bh-visitor" alt="" src="../bathhouse/moth-spirit.png">
+    </div>
+  </div>
+  <div class="bh-bar">
+    <a class="bh-home" href="#study-start"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>The resting hall</span></a>
+    <span class="bh-current">Bedline</span>
+    <button class="bh-contents" aria-haspopup="dialog" aria-label="Contents" data-open="chapters"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg><span>Contents</span></button>
+    <button class="bh-quiet" aria-pressed="false" aria-label="Quiet mode"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
+    <i class="bh-progress"></i>
+  </div>
+  <div class="bh-copy">
+    <div class="bh-eyeline"><i></i>Plan 04 &nbsp;·&nbsp; The simulation plan</div>
+    <div class="bh-title">Bedline<svg class="bh-seal" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 40q25-16 50 0 3 12-4 16-21 7-42 0-7-4-4-16z"/><path d="M16 37q16 9 32 0"/><path d="M30 25c-7-5-3-11 1-13 5-3 2-8-2-10"/><circle cx="42" cy="11" r="2.1" fill="currentColor" stroke="none"/></svg></div>
+    <svg class="bh-swash" aria-hidden="true" viewBox="0 0 310 13"><path d="M0 7Q8 2 24 3L206 1l96 3-59 1 67 3-118-1 45 3-163-1-53 3Z"/><path d="M12 11L278 8 42 12Z"/></svg>
+    <p>If we could predict how long each patient will stay, how many hospital beds would that actually save?</p>
+    <div class="bh-actions"><a href="#overview">Start reading <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><a href="#result">See results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <button class="bh-host" data-open="guide" aria-haspopup="dialog"><img alt="" src="../bathhouse/lantern.png"><span><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Ask the lantern spirit</span></button>
+  <svg class="bh-edge" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10q55-6 135-4l-9 1 89-2 80 2 73-2 116 5-32-2 192 5 90-2 17 1 48-4 79-1 50-3 94 2-14-1 109 3 57-2 122 5-15-2 159 1v16H0Z"/></svg>
+</div>
+<dialog class="bh-dialog" id="chapters" aria-labelledby="bh-contents-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-label">Plan 04 &nbsp;·&nbsp; Bedline</div><h2 id="bh-contents-title">Contents</h2>
+  <nav aria-label="Jump to chapter"><ol><li><a href="#overview"><small>00</small>Overview</a></li><li><a href="#reading"><small>01</small>How to read this plan</a></li><li><a href="#progress"><small>02</small>Where this step sits</a></li><li><a href="#system"><small>03</small>System at a glance</a></li><li><a href="#flows"><small>04</small>The four flows</a></li><li><a href="#result"><small>05</small>What the measurement says</a></li><li><a href="#casemix"><small>06</small>When the model earns its place</a></li><li><a href="#build"><small>07</small>What gets built</a></li><li><a href="#clock"><small>08</small>How the clock runs</a></li><li><a href="#capacity"><small>09</small>Capacity, and what a full unit hides</a></li><li><a href="#leak"><small>10</small>Four new ways to mislead</a></li><li><a href="#tests"><small>11</small>Tests and checks</a></li><li><a href="#decisions"><small>12</small>Decisions for you</a></li><li><a href="#boundaries"><small>13</small>Not in this plan</a></li><li><a href="#glossary"><small>14</small>Glossary</a></li></ol></nav>
+  <button class="bh-ask" data-open="guide"><img src="../bathhouse/lantern.png" alt="">Ask the lantern spirit <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</dialog>
+<dialog class="bh-dialog" id="guide" aria-labelledby="bh-guide-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-guide-head"><img src="../bathhouse/lantern.png" alt=""><div><div class="bh-label">Bedline</div><h2 id="bh-guide-title">A reader’s guide</h2></div></div>
+  <dl><div><dt>Length of stay</dt><dd>How long a patient stays in intensive care, from admission to discharge.</dd></div><div><dt>Point estimate</dt><dd>A single predicted number, carrying no sense of how wrong it might be.</dd></div><div><dt>Occupancy</dt><dd>How many beds are in use at once. It depends both on how long people stay and on how often they arrive.</dd></div><div><dt>Simulation</dt><dd>Running a year of invented admissions many times over, to see the range of bed counts that could follow.</dd></div></dl><nav class="bh-jumps" aria-label="Reading shortcuts"><a href="#system">How it works <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#result">Results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#boundaries">Limits <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></nav>
+</dialog>
+<!-- bathhouse:end -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -305,7 +349,7 @@ tr.best th[scope="row"] { font-weight: 700; }
     <h2>How to read this plan</h2>
   </div>
   <div class="grid2">
-    <div class="card"><h3>Numbered diagrams</h3><p>Every diagram has a numbered badge on each box and a walkthrough underneath, one entry per badge, in reading order. The colour says which milestone built the step: green is done, blue is this plan, dashed is not built.</p></div>
+    <div class="card"><h3>Numbered diagrams</h3><p>Every diagram has a numbered badge on each box and a walkthrough underneath, one entry per badge, in reading order. The colour says which milestone built the step: green is done, lilac is this plan, dashed is not built.</p></div>
     <div class="card"><h3>Purple boxes</h3><p>Marked <b>In plain terms</b>. They explain a concept from the ground up — what a simulation is for, why repeating it is not the same as being right — without thinning the main text. Skip them if the term is already yours.</p></div>
     <div class="card"><h3>Dotted terms</h3><p>A <a class="term" href="#g-des">dotted underline</a> links to the glossary at the foot of the page. Every term used in anger is defined there, in the sense this project uses it.</p></div>
   </div>
